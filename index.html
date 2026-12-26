@@ -710,7 +710,7 @@ Quelle course à la voile en solitaire fait le tour du monde sans escale ?|Le Ve
 <script>{
 /* ---------- Réglages ---------- */
 const PAGE='https://claude.ai/artifact/X1dHsQ5X1gf6MQXjHhj6n2';            // lien de la page quand elle est ouverte dans Claude
-const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']; // relais temps réel quand la page est hébergée ailleurs
+const BROKERS=window.BROKERS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']; // relais temps réel quand la page est hébergée ailleurs
 const TH=[['potter','Harry Potter','#f2b33d','magic-wand'],['cinema','Cinéma','#ff7a66','film-slate'],['serie','Séries','#ffa6d0','television-simple'],['contes','Contes et légendes','#bda8ff','book-open-text'],['legendes','Légendes et mythes','#7fe0c3','horse'],['musique','Musique','#ff86b6','music-notes'],['drapeau','Drapeaux','#ffe14d','flag'],['histoire','Histoire','#dcae80','scroll'],['anime','Dessins animés','#ffa14a','cat'],['magasin','Magasins','#a4ea6e','shopping-bag'],['geo','Géographie','#58c8f8','globe-hemisphere-west'],['culture','Culture générale','#f4f4f4','lightbulb'],['science','Sciences','#3fdcae','atom'],['monument','Monuments','#c9d2e3','bank'],['france','France','#94bbff','bread'],['religion','Religions','#e6c9ff','hands-praying'],['guerre','Guerres','#b7c472','sword'],['sport','Sport','#ffb8a6','soccer-ball']].map(a=>({k:a[0],n:a[1],c:a[2],i:a[3]}));
 const PC=['#ffdf3a','#ff7a66','#3fdcae','#ffa6d0','#58c8f8','#a4ea6e','#ffa14a','#cdb8ff','#ffffff'];
 const Q={};{let k;for(const l of document.getElementById('base').textContent.split('\n')){if(l[0]==='#')Q[k=l.slice(1).trim()]=[];else if(l.trim())Q[k].push(l)}}

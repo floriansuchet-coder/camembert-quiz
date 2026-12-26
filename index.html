@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Camembert quiz</title>
-<meta name="claude:search" content="Jeu de quiz en français façon Trivial Pursuit, à plusieurs écrans. Un joueur crée la partie, règle le nombre de joueurs, de thèmes et de camemberts, puis les autres rejoignent par QR code ou code. Plateau circulaire coloré, dé, 18 thèmes et plus de 500 questions, sur fond bleu animé.">
+<meta name="claude:search" content="Jeu de quiz en français façon Trivial Pursuit, à plusieurs écrans. Un joueur crée la partie, règle le nombre de joueurs, de thèmes et de camemberts, puis les autres rejoignent par QR code ou code. Plateau et pions en 3D, dé, 28 thèmes et plus de 1 000 questions (choix multiple, classement, association, estimation, réponse libre), sur fond bleu animé.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f3bdb">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@500;700;800&display=swap">
@@ -81,17 +81,14 @@ details ol{margin:0;padding:16px 18px 16px 38px;background:rgba(16,22,58,.6);bor
 @media(min-width:820px){.lobby{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 </style>
 <style>
-.game{align-content:space-evenly;gap:12px}
+main.game{display:flex;flex-direction:column;gap:10px;padding:6px 0 0}.quiz{align-content:space-evenly;gap:14px}
+.board3{position:relative;flex:1;min-height:300px;margin:0 -16px}.cv3{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}.top,.score,.ctl{position:relative;z-index:1}#app:has(.game) .top b{visibility:hidden}.game .ctl{background:rgba(16,22,58,.86);border-radius:24px;padding:14px;align-self:center;width:100%;max-width:560px}
+.board3>svg{display:block;width:min(70vw,300px);margin:20px auto}.board3>button{position:absolute;right:16px;top:4px;z-index:1;min-height:44px;padding:8px 14px;border-radius:14px;background:rgba(16,22,58,.82);color:#fff;font-weight:700;font-size:15px}
+.wait3{position:absolute;inset:0;display:grid;place-items:center;font-weight:700}
 .score{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px}
-.pl{flex:1 0 104px;max-width:200px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:16px;background:rgba(16,22,58,.82);font-weight:700;font-size:15px;line-height:1.15}
-.pl svg{width:42px;height:42px;flex:none}.pl span{overflow:hidden}.pl em{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl{flex:1 0 122px;max-width:210px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:16px;background:rgba(16,22,58,.82);font-weight:700;font-size:15px;line-height:1.15}
+.pl svg{width:38px;height:38px;flex:none}.pl img{width:40px;height:40px;margin:-4px -12px -4px -6px;flex:none}.pl span{overflow:hidden}.pl em{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--go)}
-.board{width:min(100%,60vh,600px);width:min(100%,60dvh,600px);margin:0 auto;display:block;overflow:visible}
-.cell{stroke:var(--ink);stroke-width:2}.tgt{cursor:pointer}.tgt .cell{stroke:#fff;stroke-width:5;animation:pul .8s ease-in-out infinite alternate}.dim{opacity:.38}
-@keyframes pul{to{stroke:var(--go);stroke-width:8}}
-.pawn{transition:transform .17s ease-out}.pawn text,.num{font:800 13px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
-.die{transform-box:fill-box;transform-origin:center}.die.roll{animation:tum .8s ease-in-out}
-@keyframes tum{0%{transform:rotate(0) scale(1)}45%{transform:rotate(400deg) scale(1.35)}100%{transform:rotate(720deg) scale(1)}}
 .ctl{display:grid;gap:12px;text-align:center;justify-items:center;align-content:center}
 .ctl .btn{width:100%;max-width:430px}.dirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
 .dirs .btn{background:var(--c);padding:10px 8px;line-height:1.15;font-size:16px;display:grid;justify-items:center;gap:4px}.dirs small{font-size:14px;font-weight:700}
@@ -110,8 +107,15 @@ details ol{margin:0;padding:16px 18px 16px 38px;background:rgba(16,22,58,.6);bor
 .res{font-weight:800;font-size:19px}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rank li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px}.rank svg{width:54px;height:54px}.rank b{margin-left:auto}
 @media(min-width:560px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:820px) and (orientation:landscape){.game{max-width:1180px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:center;gap:20px 34px}.game .score{grid-column:1/-1;justify-content:center}.board{width:min(100%,72vh)}}
-@media(max-height:500px) and (orientation:landscape){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.board{width:min(100%,calc(100vh - 100px))}.top{min-height:0;margin-bottom:-44px}.top>*{z-index:1}.top b{visibility:hidden}.game .score{margin-right:104px;justify-content:start}main{padding:0}.pl{padding:2px 10px 2px 4px}.game{gap:8px 20px}#app{padding-block:8px}}
+@media(min-width:820px) and (orientation:landscape){main.game{max-width:1280px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,2.1fr) minmax(0,1fr);gap:6px 24px}.score{grid-column:1/-1;justify-content:center}.dirs{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:500px) and (orientation:landscape){main.game{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(0,1fr);gap:4px 16px}.game .score,.quiz .score{grid-column:1/-1;margin-right:104px;justify-content:start}.board3{min-height:0;margin:0 0 0 -16px}.top{min-height:0;margin-bottom:-44px}.top>*{z-index:1}.top b{visibility:hidden}.pl{padding:2px 10px 2px 4px}#app{padding-block:8px}}
+.pawns{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.pawns button{border-radius:18px;background:var(--soft);padding:4px 2px 8px;font-weight:700;font-size:13px;line-height:1.1;display:grid;justify-items:center;align-content:start;border:3px solid transparent;color:var(--ink);min-height:96px}.pawns img,.pawns i{width:70px;height:70px;display:block}.pawns [aria-pressed=true]{border-color:var(--ink);background:#fff}.pawns button:disabled{opacity:.35;cursor:default}
+.av img{width:46px;height:46px;margin:-8px}.rank img{width:58px;height:58px}
+.ans .on{background:var(--ink);color:#fff}.ans .on i{color:var(--ink)}
+.pairs{display:grid;gap:8px}.pairs button,.pairs div{min-height:52px;border-radius:16px;background:var(--soft);color:var(--ink);font-weight:700;text-align:left;padding:8px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center;border:3px solid transparent}.pairs .act{border-color:var(--bg)}.pairs span+span{color:#4b5380;font-weight:500}.pairs .set span+span{color:var(--ink);font-weight:800}.pairs .good{background:var(--ok)}.pairs .bad{background:var(--no)}.pairs .good span+span,.pairs .bad span+span{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:48px;padding:8px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700}.chips button:disabled{opacity:.28}
+.est{display:grid;gap:12px;justify-items:center}.est output{font:800 clamp(32px,9vw,46px)/1 Unbounded,sans-serif}.est>div{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:12px;align-items:center;width:100%}.est button{height:52px;border-radius:16px;background:var(--soft);font-weight:800;font-size:24px;color:var(--ink)}.est input{width:100%;height:44px;accent-color:var(--bg)}
+.big{font:800 24px/1.2 Figtree,sans-serif;background:var(--ok);border-radius:16px;padding:12px 16px}.big small{display:block;font-size:15px;font-weight:700}
 dialog{border:0;padding:0;background:none;width:min(420px,calc(100vw - 32px));color:var(--ink)}dialog::backdrop{background:rgba(16,22,58,.7)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -123,16 +127,25 @@ dialog{border:0;padding:0;background:none;width:min(420px,calc(100vw - 32px));co
 <symbol id="i-atom" viewBox="0 0 256 256"><path d="M196.12,128c24.65-34.61,37.22-70.38,19.74-87.86S162.61,35.23,128,59.88C93.39,35.23,57.62,22.66,40.14,40.14S35.23,93.39,59.88,128c-24.65,34.61-37.22,70.38-19.74,87.86h0c5.63,5.63,13.15,8.14,21.91,8.14,18.47,0,42.48-11.17,66-27.88C151.47,212.83,175.47,224,194,224c8.76,0,16.29-2.52,21.91-8.14h0C233.34,198.38,220.77,162.61,196.12,128Zm8.43-76.55c7.64,7.64,2.48,32.4-18.52,63.28a300.33,300.33,0,0,0-21.19-23.57A302.47,302.47,0,0,0,141.27,70C172.15,49,196.91,43.81,204.55,51.45Zm-153.1,0c2.2-2.21,5.83-3.35,10.62-3.35C73.89,48.1,92.76,55,114.72,70A304,304,0,0,0,91.16,91.16,300.33,300.33,0,0,0,70,114.73C49,83.85,43.81,59.09,51.45,51.45Zm0,153.1C43.81,196.91,49,172.15,70,141.27a300.33,300.33,0,0,0,21.19,23.57A304.18,304.18,0,0,0,114.73,186C83.85,207,59.09,212.19,51.45,204.55ZM128,140a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm76.55,64.56c-7.64,7.65-32.4,2.48-63.28-18.52a304.18,304.18,0,0,0,23.57-21.19A300.33,300.33,0,0,0,186,141.27C207,172.15,212.19,196.91,204.55,204.55Z"/></symbol>
 <symbol id="i-bank" viewBox="0 0 256 256"><path d="M248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208ZM16.3,98.18a8,8,0,0,1,3.51-9l104-64a8,8,0,0,1,8.38,0l104,64A8,8,0,0,1,232,104H208v64h16a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H48V104H24A8,8,0,0,1,16.3,98.18ZM144,160a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Zm-48,0a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Z"/></symbol>
 <symbol id="i-book-open-text" viewBox="0 0 256 256"><path d="M232,48H168a32,32,0,0,0-32,32v87.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V80A32,32,0,0,0,88,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,23.94,7.9,7.9,0,0,0,5.12,7.55A8,8,0,0,0,136,232a24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM208,168H168.27a8.17,8.17,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h39.73a8.17,8.17,0,0,1,8.25,7.47A8,8,0,0,1,208,168Zm0-32H168.27a8.17,8.17,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h39.73a8.17,8.17,0,0,1,8.25,7.47A8,8,0,0,1,208,136Zm0-32H168.27A8.17,8.17,0,0,1,160,96.53,8,8,0,0,1,168,88h39.73A8.17,8.17,0,0,1,216,95.47,8,8,0,0,1,208,104Z"/></symbol>
+<symbol id="i-books" viewBox="0 0 256 256"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm10,47.38-3.35-15.9,46.82-10.06,3.34,15.9Zm70,100.41-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm48,160H56V192h48v16Z"/></symbol>
 <symbol id="i-bread" viewBox="0 0 256 256"><path d="M200,40H48a40,40,0,0,0-16,76.65V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V116.65A40,40,0,0,0,200,40Zm-56,64a8,8,0,0,0,0,16v80H48V120a8,8,0,0,0,0-16,24,24,0,0,1,0-48h96a24,24,0,0,1,0,48Z"/></symbol>
+<symbol id="i-car" viewBox="0 0 256 256"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></symbol>
 <symbol id="i-cat" viewBox="0 0 256 256"><path d="M222.83,33.54a16,16,0,0,0-18.14,3.15c-.14.14-.26.27-.38.41L187.05,57A111.28,111.28,0,0,0,69,57L51.69,37.1c-.12-.14-.24-.27-.38-.41a16,16,0,0,0-18.14-3.15A16.4,16.4,0,0,0,24,48.46V136c0,49,40.06,89.63,91.56,95.32a4,4,0,0,0,4.44-4v-32l-13.42-13.43a8.22,8.22,0,0,1-.41-11.37,8,8,0,0,1,11.49-.18L128,180.68l10.34-10.35a8,8,0,0,1,11.49.18,8.22,8.22,0,0,1-.41,11.37L136,195.31v32a4,4,0,0,0,4.44,4C191.94,225.62,232,185,232,136V48.46A16.4,16.4,0,0,0,222.83,33.54ZM84,152a12,12,0,1,1,12-12A12,12,0,0,1,84,152Zm20-64a8,8,0,1,1-16,0V69a8,8,0,0,1,16,0Zm32,0a8,8,0,1,1-16,0V64a8,8,0,0,1,16,0Zm16,0V69a8,8,0,0,1,16,0V88a8,8,0,1,1-16,0Zm20,64a12,12,0,1,1,12-12A12,12,0,0,1,172,152Z"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 256 256"><path d="M104,104h48v48H104Zm136,48a8,8,0,0,1-8,8H216v40a16,16,0,0,1-16,16H160v16a8,8,0,0,1-16,0V216H112v16a8,8,0,0,1-16,0V216H56a16,16,0,0,1-16-16V160H24a8,8,0,0,1,0-16H40V112H24a8,8,0,0,1,0-16H40V56A16,16,0,0,1,56,40H96V24a8,8,0,0,1,16,0V40h32V24a8,8,0,0,1,16,0V40h40a16,16,0,0,1,16,16V96h16a8,8,0,0,1,0,16H216v32h16A8,8,0,0,1,240,152ZM168,96a8,8,0,0,0-8-8H96a8,8,0,0,0-8,8v64a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8Z"/></symbol>
 <symbol id="i-film-slate" viewBox="0 0 256 256"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z"/></symbol>
 <symbol id="i-flag" viewBox="0 0 256 256"><path d="M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z"/></symbol>
+<symbol id="i-fork-knife" viewBox="0 0 256 256"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></symbol>
+<symbol id="i-game-controller" viewBox="0 0 256 256"><path d="M247.44,173.75a.68.68,0,0,0,0-.14L231.05,89.44c0-.06,0-.12,0-.18A60.08,60.08,0,0,0,172,40H83.89a59.88,59.88,0,0,0-59,49.52L8.58,173.61a.68.68,0,0,0,0,.14,36,36,0,0,0,60.9,31.71l.35-.37L109.52,160h37l39.71,45.09c.11.13.23.25.35.37A36.08,36.08,0,0,0,212,216a36,36,0,0,0,35.43-42.25ZM104,112H96v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16h8V88a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16Zm40-8a8,8,0,0,1,8-8h24a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm84.37,87.47a19.84,19.84,0,0,1-12.9,8.23A20.09,20.09,0,0,1,198,194.31L167.8,160H172a60,60,0,0,0,51-28.38l8.74,45A19.82,19.82,0,0,1,228.37,191.47Z"/></symbol>
 <symbol id="i-globe-hemisphere-west" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.62,87.62,0,0,1-6.4,32.94l-44.7-27.49a15.92,15.92,0,0,0-6.24-2.23l-22.82-3.08a16.11,16.11,0,0,0-16,7.86h-8.72l-3.8-7.86a15.91,15.91,0,0,0-11-8.67l-8-1.73L96.14,104h16.71a16.06,16.06,0,0,0,7.73-2l12.25-6.76a16.62,16.62,0,0,0,3-2.14l26.91-24.34A15.93,15.93,0,0,0,166,49.1l-.36-.65A88.11,88.11,0,0,1,216,128ZM40,128a87.53,87.53,0,0,1,8.54-37.8l11.34,30.27a16,16,0,0,0,11.62,10l21.43,4.61L96.74,143a16.09,16.09,0,0,0,14.4,9h1.48l-7.23,16.23a16,16,0,0,0,2.86,17.37l.14.14L128,205.94l-1.94,10A88.11,88.11,0,0,1,40,128Z"/></symbol>
 <symbol id="i-hands-praying" viewBox="0 0 256 256"><path d="M235.32,180l-36.24-36.25L162.62,23.46A21.76,21.76,0,0,0,128,12.93,21.76,21.76,0,0,0,93.38,23.46L56.92,143.76,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-122.22A5.78,5.78,0,0,1,120,29.78Zm47.44,41.38L143,175.72a23.85,23.85,0,0,1-7-17v-129a5.78,5.78,0,0,1,11.31-1.68l37,122.22a8,8,0,0,0,2,3.34l14.49,14.49Z"/></symbol>
+<symbol id="i-heartbeat" viewBox="0 0 256 256"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0c-3.35-1.8-63.55-34.69-92.68-80.89A4,4,0,0,1,34.92,144H72a8,8,0,0,0,6.66-3.56l9.34-14,25.34,38a8,8,0,0,0,9.16,3.16,8.23,8.23,0,0,0,4.28-3.34L140.28,144H160a8,8,0,0,0,8-8.53,8.18,8.18,0,0,0-8.25-7.47H136a8,8,0,0,0-6.66,3.56l-9.34,14-25.34-38a8,8,0,0,0-9.17-3.16,8.25,8.25,0,0,0-4.27,3.34L67.72,128H23.53a4,4,0,0,1-3.83-2.81A76.93,76.93,0,0,1,16,102,62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></symbol>
 <symbol id="i-horse" viewBox="0 0 256 256"><path d="M202.05,55A103.24,103.24,0,0,0,128,24h-8a8,8,0,0,0-8,8V59.53L11.81,121.19a8,8,0,0,0-2.59,11.05l13.78,22,.3.43a31.84,31.84,0,0,0,31.34,12.83c13.93-2.36,38.62-6.54,61.4,3.29l-26.6,36.57A84.71,84.71,0,0,1,69.34,194,8,8,0,1,0,58.67,206a103.32,103.32,0,0,0,69.26,26l2.17,0a104,104,0,0,0,72-177ZM124,112a12,12,0,1,1,12-12A12,12,0,0,1,124,112Z"/></symbol>
 <symbol id="i-lightbulb" viewBox="0 0 256 256"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></symbol>
 <symbol id="i-magic-wand" viewBox="0 0 256 256"><path d="M248,152a8,8,0,0,1-8,8H224v16a8,8,0,0,1-16,0V160H192a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,248,152ZM56,72H72V88a8,8,0,0,0,16,0V72h16a8,8,0,0,0,0-16H88V40a8,8,0,0,0-16,0V56H56a8,8,0,0,0,0,16ZM184,192h-8v-8a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM219.31,80,80,219.31a16,16,0,0,1-22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,22.63,0l20.68,20.68A16,16,0,0,1,219.31,80ZM208,68.69,187.31,48l-32,32L176,100.69Z"/></symbol>
 <symbol id="i-music-notes" viewBox="0 0 256 256"><path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"/></symbol>
+<symbol id="i-palette" viewBox="0 0 256 256"><path d="M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89ZM84,168a12,12,0,1,1,12-12A12,12,0,0,1,84,168Zm0-56a12,12,0,1,1,12-12A12,12,0,0,1,84,112Zm44-24a12,12,0,1,1,12-12A12,12,0,0,1,128,88Zm44,24a12,12,0,1,1,12-12A12,12,0,0,1,172,112Z"/></symbol>
+<symbol id="i-paw-print" viewBox="0 0 256 256"><path d="M240,108a28,28,0,1,1-28-28A28,28,0,0,1,240,108ZM72,108a28,28,0,1,0-28,28A28,28,0,0,0,72,108ZM92,88A28,28,0,1,0,64,60,28,28,0,0,0,92,88Zm72,0a28,28,0,1,0-28-28A28,28,0,0,0,164,88Zm23.12,60.86a35.3,35.3,0,0,1-16.87-21.14,44,44,0,0,0-84.5,0A35.25,35.25,0,0,1,69,148.82,40,40,0,0,0,88,224a39.48,39.48,0,0,0,15.52-3.13,64.09,64.09,0,0,1,48.87,0,40,40,0,0,0,34.73-72Z"/></symbol>
+<symbol id="i-planet" viewBox="0 0 256 256"><path d="M245.11,60.68c-7.65-13.19-27.85-16.16-58.5-8.66A96,96,0,0,0,32.81,140.3C5.09,169,5.49,186,10.9,195.32,16,204.16,26.64,208,40.64,208a124.11,124.11,0,0,0,28.79-4,96,96,0,0,0,153.78-88.25c12.51-13,20.83-25.35,23.66-35.92C248.83,72.51,248.24,66.07,245.11,60.68Zm-13.69,15c-6.11,22.78-48.65,57.31-87.52,79.64-67.81,39-113.62,41.52-119.16,32-1.46-2.51-.65-7.24,2.22-13a80.06,80.06,0,0,1,10.28-15.05,95.53,95.53,0,0,0,6.23,14.18,4,4,0,0,0,4,2.12,122.14,122.14,0,0,0,16.95-3.32c21.23-5.55,46.63-16.48,71.52-30.78s47-30.66,62.45-46.15A122.74,122.74,0,0,0,209.7,82.45a4,4,0,0,0,.17-4.52,96.26,96.26,0,0,0-9.1-12.46c14.21-2.35,27.37-2.17,30.5,3.24C232.19,70.28,232.24,72.63,231.42,75.69Z"/></symbol>
 <symbol id="i-scroll" viewBox="0 0 256 256"><path d="M220.8,169.6A8,8,0,0,0,216,168h-8V64a32,32,0,0,0-32-32H40A32,32,0,0,0,8,64C8,77.61,18.05,85.54,19.2,86.4h0A7.89,7.89,0,0,0,24,88a8,8,0,0,0,4.87-14.33h0C28.83,73.62,24,69.74,24,64a16,16,0,0,1,32,0V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32C232,178.39,222,170.46,220.8,169.6ZM104,96h64a8,8,0,0,1,0,16H104a8,8,0,0,1,0-16Zm-8,40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Zm104,72H107.71A31.82,31.82,0,0,0,112,192a26.92,26.92,0,0,0-1.21-8h102a12.58,12.58,0,0,1,3.23,8A16,16,0,0,1,200,208Z"/></symbol>
 <symbol id="i-shopping-bag" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></symbol>
 <symbol id="i-soccer-ball" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,39.38,24.79-17.05a88.41,88.41,0,0,1,36.18,27l-8,26.94c-.2,0-.41.1-.61.17l-22.82,7.41a7.59,7.59,0,0,0-1,.4L136,88.62c0-.2,0-.41,0-.62V64C136,63.79,136,63.58,136,63.38ZM95.24,46.33,120,63.38c0,.2,0,.41,0,.62V88c0,.21,0,.42,0,.62L91.44,108.29a7.59,7.59,0,0,0-1-.4l-22.82-7.41c-.2-.07-.41-.12-.61-.17l-8-26.94A88.41,88.41,0,0,1,95.24,46.33Zm-13,129.09H53.9a87.4,87.4,0,0,1-13.79-43.07l22-16.88a5.77,5.77,0,0,0,.58.22l22.83,7.42a7.83,7.83,0,0,0,.93.22l10.79,31.42c-.15.18-.3.36-.44.55L82.7,174.71A7.8,7.8,0,0,0,82.24,175.42ZM150.69,213a88.16,88.16,0,0,1-45.38,0L95.25,184.6c.13-.16.27-.31.39-.48l14.11-19.42a7.66,7.66,0,0,0,.46-.7h35.58a7.66,7.66,0,0,0,.46.7l14.11,19.42c.12.17.26.32.39.48Zm23.07-37.61a7.8,7.8,0,0,0-.46-.71L159.19,155.3c-.14-.19-.29-.37-.44-.55l10.79-31.42a7.83,7.83,0,0,0,.93-.22l22.83-7.42a5.77,5.77,0,0,0,.58-.22l22,16.88a87.4,87.4,0,0,1-13.79,43.07Z"/></symbol>
@@ -140,6 +153,7 @@ dialog{border:0;padding:0;background:none;width:min(420px,calc(100vw - 32px));co
 <symbol id="i-speaker-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z"/></symbol>
 <symbol id="i-sword" viewBox="0 0 256 256"><path d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-8.69,8.7a16,16,0,0,0,0,22.63l22,22-32,32a16,16,0,0,0,0,22.63l8.69,8.68a16,16,0,0,0,22.62,0l32-32,22,22a16,16,0,0,0,22.64,0l8.69-8.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32Zm-8,68.06-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"/></symbol>
 <symbol id="i-television-simple" viewBox="0 0 256 256"><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200ZM200,100v80a4,4,0,0,1-4,4H60a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4H196A4,4,0,0,1,200,100Z"/></symbol>
+<symbol id="i-translate" viewBox="0 0 256 256"><path d="M160,129.89,175.06,160H144.94l6.36-12.7v0ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM207.16,188.42l-40-80a8,8,0,0,0-14.32,0L139.66,134.8a62.31,62.31,0,0,1-23.61-10A79.61,79.61,0,0,0,135.6,80H152a8,8,0,0,0,0-16H112V56a8,8,0,0,0-16,0v8H56a8,8,0,0,0,0,16h63.48a63.73,63.73,0,0,1-15.3,34.05,65.93,65.93,0,0,1-9-13.61,8,8,0,0,0-14.32,7.12,81.75,81.75,0,0,0,11.4,17.15A63.62,63.62,0,0,1,56,136a8,8,0,0,0,0,16,79.56,79.56,0,0,0,48.11-16.13,78.33,78.33,0,0,0,28.18,13.66l-19.45,38.89a8,8,0,0,0,14.32,7.16L136.94,176h46.12l9.78,19.58a8,8,0,1,0,14.32-7.16Z"/></symbol>
 </defs></svg>
 
 <!-- Base de questions : "#theme" puis une ligne par question : Question|bonne réponse|fausse|fausse|fausse
@@ -706,14 +720,666 @@ Quel boxeur se disait « le plus grand » et s'appelait Cassius Clay ?|Mohamed A
 En combien de sets gagnants joue-t-on la finale messieurs de Roland-Garros ?|3|2|4|5
 Quelle course à la voile en solitaire fait le tour du monde sans escale ?|Le Vendée Globe|La Route du Rhum|La Transat Jacques Vabre|L'America's Cup
 </script>
+<!-- Base difficile. Sans préfixe : choix multiple. o: classement (dans l'ordre, valeur~révélée) ; a: association gauche=droite ;
+     n: estimation question|valeur|min|max|tolérance|unité ; l: réponse libre question|réponse|variantes ; m: plusieurs réponses (+ juste, - faux) -->
+<script type="text/plain" id="dur">
+#potter
+Quel est le deuxième prénom d'Hermione Granger ?|Jean|Rose|Minerva|Helen
+De quel bois est faite la baguette de Harry ?|Houx|If|Aubépine|Vigne
+Quel numéro de coffre abritait la Pierre philosophale à Gringotts ?|713|687|394|711
+Quel est le nom de jeune fille de Molly Weasley ?|Prewett|Black|Evans|Bones
+Quel dragon Harry affronte-t-il lors du Tournoi des Trois Sorciers ?|Un Magyar à pointes|Un Vert gallois|Un Boutefeu chinois|Un Suédois à museau court
+Quelle relique de Poufsouffle devient un Horcruxe ?|Une coupe|Un diadème|Un médaillon|Une bague
+Quel professeur de Défense contre les forces du Mal est un loup-garou ?|Remus Lupin|Gilderoy Lockhart|Quirinus Quirrell|Alastor Maugrey
+Qui est la mère de Drago Malefoy ?|Narcissa|Bellatrix|Andromeda|Walburga
+Quelle plante permet à Harry de respirer sous l'eau ?|La Branchiflore|Le Mimbulus|La Mandragore|Le Filet du Diable
+o:Classe ces tomes du premier au dernier paru|La Coupe de feu~tome 4|L'Ordre du Phénix~tome 5|Le Prince de Sang-Mêlé~tome 6|Les Reliques de la Mort~tome 7
+o:Classe ces Horcruxes dans l'ordre de leur destruction|Le journal~tome 2|La bague des Gaunt~avant le tome 6|Le médaillon~tome 7, dans la forêt|La coupe~tome 7, à Poudlard
+a:Associe chaque Maraudeur à son surnom|Remus Lupin=Lunard|Peter Pettigrow=Queudver|Sirius Black=Patmol|James Potter=Cornedrue
+a:Associe chaque professeur à sa matière|Chourave=Botanique|Flitwick=Sortilèges|McGonagall=Métamorphose|Trelawney=Divination
+n:Combien d'escaliers compte Poudlard selon le premier roman ?|142|50|250|15|escaliers
+n:Combien de Noises faut-il pour faire une Mornille ?|29|5|60|3|Noises
+l:Quel est le nom de l'hippogriffe condamné à mort dans le tome 3 ?|Buck|Buckbeak
+l:Quel est le quotidien le plus lu par les sorciers britanniques ?|La Gazette du sorcier|Gazette
+l:Quelle formule fait léviter les objets ?|Wingardium Leviosa
+m:Lesquels de ces éléments sont des Horcruxes ?|+Nagini|+Le journal de Jedusor|+Le diadème de Serdaigle|-L'épée de Gryffondor|-Le Choixpeau
+#cinema
+Quel film a remporté la première Palme d'or ainsi nommée, en 1955 ?|Marty|La Strada|Le Salaire de la peur|Orfeu Negro
+Qui a réalisé « Les Sept Samouraïs » ?|Akira Kurosawa|Yasujiro Ozu|Kenji Mizoguchi|Takeshi Kitano
+Qui a composé la musique du « Bon, la Brute et le Truand » ?|Ennio Morricone|Nino Rota|Maurice Jarre|Bernard Herrmann
+Dans quel film entend-on « Personne n'est parfait » comme dernière réplique ?|Certains l'aiment chaud|La Garçonnière|Sabrina|Gilda
+Quel film sud-coréen a gagné l'Oscar du meilleur film en 2020 ?|Parasite|Old Boy|Burning|Mother
+Quel réalisateur a tourné « Stalker » et « Solaris » ?|Andreï Tarkovski|Sergueï Eisenstein|Alexandre Sokourov|Dziga Vertov
+Quel est le nom de l'ordinateur de « 2001, l'Odyssée de l'espace » ?|HAL 9000|Skynet|Mother|WOPR
+Quel film de François Truffaut met en scène Antoine Doinel enfant ?|Les Quatre Cents Coups|Jules et Jim|L'Argent de poche|Baisers volés
+Quelle actrice est tuée sous la douche dans « Psychose » ?|Janet Leigh|Tippi Hedren|Kim Novak|Grace Kelly
+o:Classe ces films du plus ancien au plus récent|Metropolis~1927|Casablanca~1942|Le Parrain~1972|Blade Runner~1982
+o:Classe ces films de Spielberg du plus ancien au plus récent|Les Dents de la mer~1975|E.T.~1982|La Liste de Schindler~1993|Minority Report~2002
+a:Associe chaque film à son réalisateur|Alien=Ridley Scott|Taxi Driver=Martin Scorsese|Fight Club=David Fincher|Inception=Christopher Nolan
+a:Associe chaque film français à son réalisateur|La Règle du jeu=Jean Renoir|À bout de souffle=Jean-Luc Godard|Le Grand Bleu=Luc Besson|Un prophète=Jacques Audiard
+n:En quelle année sort « Le Voyage dans la Lune » de Méliès ?|1902|1890|1930|3|
+n:Combien d'Oscars « Titanic » a-t-il remportés ?|11|1|16|1|Oscars
+l:Quel réalisateur a signé « Shining » et « Orange mécanique » ?|Stanley Kubrick|Kubrick
+l:Quel acteur joue Travis Bickle dans « Taxi Driver » ?|Robert De Niro|De Niro
+l:Quel est le nom de la planète des Na'vi dans « Avatar » ?|Pandora
+m:Quels films ont été réalisés par Quentin Tarantino ?|+Reservoir Dogs|+Jackie Brown|+Kill Bill|-Snatch|-Heat
+#serie
+Dans quel État américain se déroule « Breaking Bad » ?|Le Nouveau-Mexique|L'Arizona|Le Nevada|Le Texas
+Quel est le vrai nom de Don Draper dans « Mad Men » ?|Dick Whitman|Pete Campbell|Roger Sterling|Lane Pryce
+Quelle agence emploie Don Draper au début de « Mad Men » ?|Sterling Cooper|McCann Erickson|Dunder Mifflin|Ogilvy
+Quelle entreprise vend du papier dans « The Office » (version américaine) ?|Dunder Mifflin|Wernham Hogg|Initech|Globex
+Dans quelle ville se déroule « The Wire » (« Sur écoute ») ?|Baltimore|Philadelphie|Detroit|Washington
+De quelle phrase anglaise vient le nom de Hodor ?|Hold the door|Hold the lord|Holy order|Old door
+Quelle série de David Lynch enquête sur la mort de Laura Palmer ?|Twin Peaks|Carnivàle|X-Files|True Detective
+Quel acteur joue Tony Soprano ?|James Gandolfini|Joe Pantoliano|Michael Imperioli|Steve Buscemi
+Dans « Dark », comment s'appelle la petite ville allemande de l'histoire ?|Winden|Triberg|Hawkins|Fulda
+o:Classe ces séries selon leur première diffusion|Urgences~1994|Les Soprano~1999|Lost~2004|Breaking Bad~2008
+o:Classe ces séries selon leur première diffusion|Columbo~pilotes en 1968 et 1971|X-Files~1993|Dr House~2004|Game of Thrones~2011
+a:Associe chaque personnage à sa série|Omar Little=The Wire|Saul Goodman=Breaking Bad|Rust Cohle=True Detective|Villanelle=Killing Eve
+a:Associe chaque maison de « Game of Thrones » à son emblème|Stark=Un loup|Lannister=Un lion|Baratheon=Un cerf|Greyjoy=Un kraken
+n:Combien d'épisodes compte « Breaking Bad » ?|62|30|120|5|épisodes
+n:En quelle année est diffusé le dernier épisode de « Friends » ?|2004|1998|2010|0|
+l:Quel pseudonyme Walter White utilise-t-il dans le trafic de drogue ?|Heisenberg
+l:Quelle série britannique d'anthologie imagine les dérives de la technologie ?|Black Mirror
+l:Quel est le vrai prénom du Professeur de « La Casa de Papel » ?|Sergio
+m:Quels braqueurs font partie de la première équipe de « La Casa de Papel » ?|+Tokyo|+Nairobi|+Denver|-Madrid|-Paris
+#contes
+Qui a écrit en 1756 la version la plus connue de « La Belle et la Bête » ?|Jeanne-Marie Leprince de Beaumont|Madame d'Aulnoy|Charles Perrault|George Sand
+En quelle année paraissent les « Histoires ou contes du temps passé » de Perrault ?|1697|1634|1751|1812
+Quel conte de Perrault se termine sans chasseur, l'héroïne étant dévorée ?|Le Petit Chaperon rouge|Peau d'âne|Les Fées|Riquet à la houppe
+Dans la version des Grimm, avec quoi les sœurs de Cendrillon trichent-elles pour la pantoufle ?|Elles se coupent le pied|Elles mettent du savon|Elles volent la pantoufle|Elles élargissent la pantoufle
+Que perd la Petite Sirène d'Andersen en échange de ses jambes ?|Sa langue|Ses cheveux|Son cœur|Sa mémoire
+Quelle conteuse a écrit « L'Oiseau bleu » et « La Chatte blanche » ?|Madame d'Aulnoy|La comtesse de Ségur|Madame de Sévigné|Madame de La Fayette
+Quel écrivain italien a créé Pinocchio ?|Carlo Collodi|Italo Calvino|Giambattista Basile|Carlo Goldoni
+Quel fil conducteur relie les contes du « Pentamerone » ?|Ils sont racontés sur cinq journées|Ils parlent tous de fées|Ils ont tous un roi|Ils finissent mal
+Quel écrivain est l'auteur de « Casse-noisette et le Roi des souris » ?|E. T. A. Hoffmann|Goethe|Andersen|Tchaïkovski
+o:Classe ces auteurs du plus ancien au plus récent|Charles Perrault~né en 1628|Jacob Grimm~né en 1785|Hans Christian Andersen~né en 1805|Lewis Carroll~né en 1832
+o:Classe ces événements de « Cendrillon » dans l'ordre|La marraine apparaît~1|La citrouille devient carrosse~2|Minuit sonne au bal~3|L'essayage de la pantoufle~4
+a:Associe chaque conte à son auteur|La Petite Fille aux allumettes=Andersen|Hansel et Gretel=Les frères Grimm|Le Chat botté=Perrault|Peter Pan=J. M. Barrie
+a:Associe chaque héros à son objet magique|Aladin=Une lampe|Le Petit Poucet=Des bottes de sept lieues|Blanche-Neige=Une pomme empoisonnée|Barbe-Bleue=Une clé tachée de sang
+n:En quelle année paraît le premier volume des contes des frères Grimm ?|1812|1780|1850|6|
+n:Combien de frères a le Petit Poucet chez Perrault ?|6|2|12|0|frères
+l:Quel est le nom allemand du Nain Tracassin ?|Rumpelstilzchen|Rumpelstiltskin
+l:Quel personnage de Perrault, laid mais spirituel, donne de l'esprit à une princesse ?|Riquet à la houppe|Riquet
+l:Dans « Les Musiciens de Brême », quel animal porte tous les autres ?|L'âne|ane
+m:Quels animaux font partie des Musiciens de Brême ?|+Un chien|+Un chat|+Un coq|-Un cochon|-Un renard
+#legendes
+Comment s'appelle le cheval à huit jambes d'Odin ?|Sleipnir|Fenrir|Hugin|Gungnir
+Quelle Moire coupe le fil de la vie ?|Atropos|Clotho|Lachésis|Némésis
+Quel dieu égyptien a une tête de chacal ?|Anubis|Horus|Thot|Sobek
+Quel héros mésopotamien cherche l'immortalité après la mort d'Enkidu ?|Gilgamesh|Marduk|Sargon|Hammurabi
+Quelle fée enferme Merlin par amour ?|Viviane|Morgane|Mélusine|Guenièvre
+Quelle fée se transforme en serpent chaque samedi ?|Mélusine|Viviane|Morgane|Carabosse
+Dans quel fleuve Thétis plonge-t-elle Achille ?|Le Styx|Le Léthé|L'Achéron|Le Cocyte
+Quel dieu aztèque est représenté en serpent à plumes ?|Quetzalcoatl|Huitzilopochtli|Tlaloc|Xipe Totec
+Quel arbre-monde relie les neuf mondes nordiques ?|Yggdrasil|Irminsul|Bifrost|Asgard
+o:Classe ces générations divines, de la plus ancienne à la plus jeune|Gaïa~divinité primordiale|Cronos~fils de Gaïa|Zeus~fils de Cronos|Athéna~fille de Zeus
+o:Classe ces étapes de l'Odyssée, dans l'ordre du voyage d'Ulysse|Le Cyclope~1|Circé~2|Les Sirènes~3|Calypso~4
+a:Associe chaque dieu grec à son équivalent romain|Arès=Mars|Hermès=Mercure|Déméter=Cérès|Héphaïstos=Vulcain
+a:Associe chaque créature à son vainqueur|La Chimère=Bellérophon|Méduse=Persée|Le Minotaure=Thésée|L'hydre de Lerne=Héraclès
+n:Combien d'années dure la guerre de Troie, selon la légende ?|10|2|30|0|ans
+n:Combien d'années Ulysse reste-t-il loin d'Ithaque, guerre de Troie comprise ?|20|5|40|1|ans
+l:Qui est la messagère de l'arc-en-ciel chez les Grecs ?|Iris
+l:Quel est le nom de la fin du monde dans la mythologie nordique ?|Ragnarök|Ragnarok
+l:Quel passeur conduit les morts sur sa barque aux Enfers ?|Charon|Caron
+m:Quels dieux font partie de la mythologie nordique ?|+Freyja|+Heimdall|+Tyr|-Lug|-Janus
+#musique
+Quel compositeur a écrit « Le Sacre du printemps » ?|Igor Stravinsky|Sergueï Prokofiev|Claude Debussy|Béla Bartók
+Quelle est la note de référence des orchestres, à 440 Hz ?|Le la|Le do|Le sol|Le mi
+Quel guitariste a joué « The Star-Spangled Banner » à Woodstock ?|Jimi Hendrix|Carlos Santana|Eric Clapton|Pete Townshend
+Combien de symphonies Beethoven a-t-il achevées ?|9|7|12|41
+Qui a composé l'opéra « Turandot », resté inachevé ?|Puccini|Verdi|Rossini|Donizetti
+Quel jazzman a enregistré « Kind of Blue » ?|Miles Davis|John Coltrane|Charlie Parker|Thelonious Monk
+Quel musicien a remplacé Syd Barrett dans Pink Floyd ?|David Gilmour|Roger Waters|Nick Mason|Richard Wright
+Que signifie « allegro » ?|Rapide et gai|Lent|Très doux|En accélérant
+Quel chanteur a écrit « Poupée de cire, poupée de son » ?|Serge Gainsbourg|Michel Polnareff|Jacques Dutronc|Guy Béart
+o:Classe ces compositeurs selon leur naissance|Bach~1685|Mozart~1756|Chopin~1810|Debussy~1862
+o:Classe ces albums des Beatles du plus ancien au plus récent|Help!~1965|Revolver~1966|Sgt. Pepper's~1967|Abbey Road~1969
+a:Associe chaque œuvre à son compositeur|Le Lac des cygnes=Tchaïkovski|Peer Gynt=Grieg|Les Planètes=Holst|Le Messie=Haendel
+a:Associe chaque groupe à son chanteur|The Doors=Jim Morrison|Joy Division=Ian Curtis|The Cure=Robert Smith|Depeche Mode=Dave Gahan
+n:En quelle année Mozart meurt-il ?|1791|1750|1830|4|
+n:Combien de cordes compte une harpe de concert moderne ?|47|20|80|3|cordes
+l:Quel est le vrai nom d'Elton John ?|Reginald Dwight|Reginald Kenneth Dwight|Dwight
+l:Quel chanteur est né à Sète et y demande à être enterré dans une « supplique » ?|Georges Brassens|Brassens
+l:Quel violoniste italien était surnommé « le violoniste du Diable » ?|Niccolò Paganini|Paganini
+m:Quels instruments sont des bois ?|+La flûte traversière|+Le hautbois|+Le basson|-Le trombone|-Le cor d'harmonie
+#drapeau
+Quel pays a un dragon blanc sur un drapeau jaune et orange ?|Le Bhoutan|Le Vietnam|La Mongolie|Le Sri Lanka
+Quel pays montre un fusil AK-47 sur son drapeau ?|Le Mozambique|L'Angola|La Guinée-Bissau|Le Zimbabwe
+Quel oiseau figure sur le drapeau de l'Ouganda ?|Une grue royale|Un aigle|Un perroquet|Un faucon
+Quel pays européen a sa propre carte sur son drapeau ?|Chypre|Malte|L'Islande|Le Monténégro
+Quel État des États-Unis porte l'Union Jack sur son drapeau ?|Hawaï|Le Massachusetts|La Géorgie|Le Maine
+Quel temple figure sur le drapeau du Cambodge ?|Angkor Vat|Borobudur|Preah Vihear|Bayon
+Quel animal tient une épée sur le drapeau du Sri Lanka ?|Un lion|Un tigre|Un éléphant|Un dragon
+Que représente la roue au centre du drapeau indien ?|Le chakra d'Ashoka|Un rouet|Le soleil|Un char de guerre
+Quel pays a changé de drapeau en 1965 pour adopter une feuille rouge ?|Le Canada|L'Autriche|Le Liban|Le Pérou
+{h:9e3039,fff,9e3039}À quel pays balte appartient ce drapeau ?|La Lettonie|La Lituanie|L'Estonie|La Finlande
+{v:002395,ffe600,ce1126}Quel pays africain a presque le même drapeau que la Roumanie ?|Le Tchad|Le Mali|Le Gabon|Le Bénin
+{h:009e60,fcd116,3a75c4}À quel pays africain appartient ce drapeau ?|Le Gabon|Le Rwanda|La Tanzanie|Le Sénégal
+{c:4aadd6,ffde00,45}À quel archipel du Pacifique appartient ce drapeau ?|Les Palaos|Les Fidji|Nauru|Les Tonga
+o:Classe ces drapeaux selon leur nombre d'étoiles, du moins au plus|Vietnam~1 étoile|Nouvelle-Zélande~4 étoiles|Australie~6 étoiles|Union européenne~12 étoiles
+a:Associe chaque pays au symbole de son drapeau|Albanie=Un aigle à deux têtes|Liban=Un cèdre|Mexique=Un aigle et un serpent|Turquie=Un croissant et une étoile
+a:Associe chaque pays à ses couleurs|Jamaïque=Vert, noir, jaune|Estonie=Bleu, noir, blanc|Hongrie=Rouge, blanc, vert|Ukraine=Bleu, jaune
+n:Combien d'étoiles compte le drapeau du Brésil ?|27|10|50|2|étoiles
+n:Combien de bandes compte le drapeau des États-Unis ?|13|5|25|0|bandes
+l:Quel est le seul drapeau national non quadrilatéral ?|Népal
+l:Comment appelle-t-on l'étude des drapeaux ?|Vexillologie
+m:Quels pays ont une croix scandinave sur leur drapeau ?|+Le Danemark|+L'Islande|+La Finlande|-La Suisse|-L'Estonie
+#histoire
+Quel traité partage l'empire de Charlemagne en 843 ?|Le traité de Verdun|Le traité de Meerssen|Le traité de Troyes|Le traité de Paris
+Quel roi signe l'ordonnance de Villers-Cotterêts en 1539 ?|François Ier|Henri II|Louis XII|Charles IX
+Quel ministre de Louis XIV est arrêté par d'Artagnan en 1661 ?|Nicolas Fouquet|Colbert|Mazarin|Louvois
+Quel événement a lieu le 9 thermidor an II ?|La chute de Robespierre|La mort de Louis XVI|Le coup d'État de Bonaparte|La fuite à Varennes
+Quelle ville est la capitale de l'Empire romain d'Orient ?|Constantinople|Antioche|Alexandrie|Ravenne
+Quel navigateur mène la première expédition ayant fait le tour du monde, et meurt en route ?|Magellan|Vasco de Gama|Jacques Cartier|James Cook
+Quel pharaon impose le culte d'Aton ?|Akhenaton|Toutânkhamon|Séthi Ier|Thoutmôsis III
+Quelle dynastie fait construire l'essentiel de la Grande Muraille visible aujourd'hui ?|Les Ming|Les Qing|Les Tang|Les Yuan
+Quel président français dissout l'Assemblée nationale en 1997 ?|Jacques Chirac|François Mitterrand|Valéry Giscard d'Estaing|Nicolas Sarkozy
+o:Classe ces événements du plus ancien au plus récent|Bataille de Poitiers (Charles Martel)~732|Prise de Jérusalem par les croisés~1099|Chute de Constantinople~1453|Massacre de la Saint-Barthélemy~1572
+o:Classe ces régimes français dans l'ordre|Le Directoire~1795|Le Consulat~1799|La monarchie de Juillet~1830|Le Second Empire~1852
+a:Associe chaque date à son événement|1066=Bataille d'Hastings|1214=Bataille de Bouvines|1598=Édit de Nantes|1685=Révocation de l'édit de Nantes
+a:Associe chaque souverain à son pays|Catherine II=Russie|Frédéric II le Grand=Prusse|Philippe II=Espagne|Gustave Adolphe=Suède
+n:En quelle année Louis XVI est-il guillotiné ?|1793|1780|1805|0|
+n:Combien d'années dure le règne de Louis XIV ?|72|40|90|2|ans
+l:Quel cardinal gouverne la France pendant l'enfance de Louis XIV ?|Mazarin|Jules Mazarin
+l:Quelle reine de France est mère de trois rois et née à Florence ?|Catherine de Médicis
+l:Quel navire amène les Pères pèlerins en Amérique en 1620 ?|Le Mayflower|Mayflower
+m:Lesquels de ces rois sont des Capétiens directs ?|+Philippe Auguste|+Saint Louis|+Philippe le Bel|-Charlemagne|-Dagobert
+#anime
+Qui a créé le manga « One Piece » ?|Eiichiro Oda|Masashi Kishimoto|Akira Toriyama|Tite Kubo
+Quel film de Miyazaki a remporté l'Oscar du film d'animation en 2003 ?|Le Voyage de Chihiro|Princesse Mononoké|Le Château ambulant|Ponyo
+Quel est le premier long métrage d'animation de Disney ?|Blanche-Neige et les Sept Nains|Pinocchio|Fantasia|Bambi
+Dans « Fullmetal Alchemist », quel membre Edward perd-il en plus de sa jambe ?|Le bras droit|Le bras gauche|Un œil|Une main gauche
+Qui a réalisé « Le Tombeau des lucioles » ?|Isao Takahata|Hayao Miyazaki|Mamoru Hosoda|Satoshi Kon
+Quel animateur français a créé Kirikou ?|Michel Ocelot|Paul Grimault|René Laloux|Sylvain Chomet
+Dans « Death Note », quel est le nom du dieu de la mort qui suit Light ?|Ryuk|Rem|Sidoh|Gelus
+Quel est le nom complet de Sangoku en tant que Saiyan ?|Kakarot|Raditz|Vegeta|Broly
+Quel studio a créé « Wallace et Gromit » ?|Aardman|Laika|Blue Sky|Illumination
+o:Classe ces films Disney du plus ancien au plus récent|Dumbo~1941|Les 101 Dalmatiens~1961|La Petite Sirène~1989|Mulan~1998
+o:Classe ces films Pixar du plus ancien au plus récent|Toy Story~1995|Le Monde de Nemo~2003|Là-haut~2009|Coco~2017
+a:Associe chaque méchant à son film|Jafar=Aladdin|Ursula=La Petite Sirène|Cruella=Les 101 Dalmatiens|Maléfique=La Belle au bois dormant
+a:Associe chaque héros à son manga|Ichigo Kurosaki=Bleach|Eren Jäger=L'Attaque des Titans|Gon Freecss=Hunter × Hunter|Izuku Midoriya=My Hero Academia
+n:En quelle année est diffusé le premier épisode régulier des « Simpson » ?|1989|1980|2000|1|
+n:Combien de boules de cristal faut-il réunir dans « Dragon Ball » ?|7|3|15|0|boules
+l:Quel est le prénom de l'enfant héros du « Livre de la jungle » ?|Mowgli
+l:Quel est le nom du village caché de Naruto, en japonais ou en français ?|Konoha|Village caché de la Feuille|Feuille
+l:Quel personnage de Tex Avery est un chien flegmatique et triste ?|Droopy
+m:Quels films viennent du studio Ghibli ?|+Porco Rosso|+Kiki la petite sorcière|+Arrietty|-Paprika|-Your Name
+#magasin
+Qui fonde Le Bon Marché moderne à Paris au XIXe siècle ?|Aristide Boucicaut|Ernest Cognacq|Jules Jaluzot|Félix Potin
+Que signifient les deux premières lettres de IKEA ?|Les initiales du fondateur|Le nom d'une ville|Le mot « meuble »|Le nom de sa femme
+Quel groupe espagnol possède Zara ?|Inditex|Mango|Tendam|Desigual
+De quel pays vient l'enseigne Primark ?|L'Irlande|Le Royaume-Uni|Les Pays-Bas|Les États-Unis
+De quel pays vient l'enseigne Uniqlo ?|Le Japon|La Corée du Sud|La Chine|Taïwan
+Quelle enseigne ouvre le premier hypermarché français en 1963 à Sainte-Geneviève-des-Bois ?|Carrefour|Auchan|Leclerc|Mammouth
+Quelle enseigne avait pour slogan « écrase les prix » ?|Mammouth|Continent|Prisunic|Euromarché
+De quel pays vient l'enseigne Action ?|Les Pays-Bas|L'Allemagne|Le Danemark|La Pologne
+Quel groupe français possède Sephora ?|LVMH|Kering|L'Oréal|Chanel
+o:Classe ces enseignes selon leur création|Le Printemps~1865|Monoprix~1932|Carrefour~1959|Amazon~1994
+o:Classe ces marques selon leur création|Hermès~1837|Levi Strauss~1853|Adidas~1949|Nike (sous ce nom)~1971
+a:Associe chaque enseigne à son pays d'origine|Aldi=Allemagne|Desigual=Espagne|Flying Tiger=Danemark|Rituals=Pays-Bas
+a:Associe chaque fondateur à son entreprise|Ingvar Kamprad=IKEA|Sam Walton=Walmart|Amancio Ortega=Zara|Édouard Leclerc=E.Leclerc
+n:En quelle année IKEA est-elle fondée en Suède ?|1943|1920|1980|4|
+n:Quel est le taux normal de TVA en France métropolitaine, en 2025 ?|20|5|30|0|%
+l:Quelle enseigne française a été fondée par André Essel et Max Théret en 1954 ?|Fnac|La Fnac
+l:Comment appelle-t-on le commerçant qui vend des poissons ?|Poissonnier|Mareyeur
+l:Quel grand magasin parisien rouvert en 2021 se trouve près du Pont-Neuf ?|La Samaritaine|Samaritaine
+m:Quelles marques appartiennent au groupe Inditex ?|+Bershka|+Pull&Bear|+Stradivarius|-Mango|-H&M
+#geo
+Quelle est la capitale du Kazakhstan ?|Astana|Almaty|Bichkek|Tachkent
+Quel pays a pour capitale Paramaribo ?|Le Suriname|Le Guyana|Le Paraguay|Le Belize
+Quels sont les deux pays doublement enclavés, entourés de pays sans accès à la mer ?|Liechtenstein et Ouzbékistan|Suisse et Mongolie|Andorre et Bhoutan|Laos et Népal
+Quel est le point le plus bas des terres émergées ?|Les rives de la mer Morte|La vallée de la Mort|La dépression de Danakil|La mer Caspienne
+Quel pays compte le plus de fuseaux horaires, outre-mer compris ?|La France|La Russie|Les États-Unis|Le Royaume-Uni
+Quelle ville est la capitale la plus haute du monde, siège du gouvernement bolivien ?|La Paz|Quito|Bogota|Sucre
+Quel détroit sépare la Russie de l'Alaska ?|Béring|Hudson|Davis|Torres
+Quel fleuve traverse Bagdad ?|Le Tigre|L'Euphrate|Le Jourdain|L'Indus
+Quelle est la capitale du Myanmar depuis 2006 ?|Naypyidaw|Rangoun|Mandalay|Vientiane
+o:Classe ces pays du plus petit au plus grand en superficie|Portugal~92 000 km²|France métropolitaine~551 000 km²|Algérie~2,4 millions km²|Australie~7,7 millions km²
+o:Classe ces capitales du nord au sud|Helsinki~60° N|Paris~49° N|Le Caire~30° N|Nairobi~1° S
+a:Associe chaque pays à sa capitale|Mongolie=Oulan-Bator|Slovénie=Ljubljana|Burkina Faso=Ouagadougou|Équateur=Quito
+a:Associe chaque sommet à son pays|Aconcagua=Argentine|Mont Fuji=Japon|Olympe=Grèce|Toubkal=Maroc
+n:Quelle est l'altitude de l'Everest ?|8849|7500|9500|60|m
+n:Combien de pays sont membres de l'ONU (en 2025) ?|193|150|230|5|pays
+l:Quelle est la capitale de la Tasmanie ?|Hobart
+l:Quel est le plus long fleuve d'Europe ?|La Volga|Volga
+l:Dans quel pays se trouve la ville de Tombouctou ?|Mali
+m:Quels pays ont une frontière avec l'Allemagne ?|+Le Danemark|+La Tchéquie|+Le Luxembourg|-L'Italie|-La Slovaquie
+#culture
+Quel philosophe a écrit « Critique de la raison pure » ?|Emmanuel Kant|Hegel|Spinoza|Schopenhauer
+Que collectionne un philuméniste ?|Des boîtes d'allumettes|Des timbres|Des pièces|Des cartes postales
+Quelle peur désigne l'acrophobie ?|La peur du vide|La peur des araignées|La peur de la foule|La peur du noir
+Quel est le premier prix Nobel de la paix, partagé en 1901 par Frédéric Passy et…|Henry Dunant|Woodrow Wilson|Bertha von Suttner|Jean Jaurès
+Comment appelle-t-on un angle de plus de 90° et moins de 180° ?|Obtus|Aigu|Plat|Rentrant
+Dans quelle ville siège la Cour internationale de justice ?|La Haye|Genève|Strasbourg|New York
+Quel chiffre romain vaut 500 ?|D|C|L|M
+Quelle pierre est associée aux 60 ans de mariage ?|Le diamant|Le rubis|Le saphir|L'émeraude
+Quelle est la langue officielle du Brésil ?|Le portugais|L'espagnol|Le brésilien|Le français
+o:Classe ces noces de la plus courte à la plus longue union|Coton~1 an|Étain~10 ans|Argent~25 ans|Or~50 ans
+o:Classe ces nombres romains du plus petit au plus grand|XLIX~49|XCIV~94|CDXL~440|CMX~910
+a:Associe chaque phobie à son objet|Arachnophobie=Les araignées|Claustrophobie=Les espaces clos|Ophiophobie=Les serpents|Hydrophobie=L'eau
+a:Associe chaque penseur à sa formule ou idée|Descartes=Je pense, donc je suis|Platon=L'allégorie de la caverne|Sartre=L'existence précède l'essence|Rousseau=Du contrat social
+n:Combien de touches noires compte un piano de 88 touches ?|36|20|60|1|touches
+n:Combien de cartes compte un jeu de tarot français ?|78|52|110|1|cartes
+l:Comment appelle-t-on un polygone à douze côtés ?|Dodécagone
+l:Quel nom porte la monnaie du Japon ?|Le yen|Yen
+l:Quel mot désigne la collection de timbres ?|Philatélie
+m:Lesquels de ces nombres sont premiers ?|+53|+97|+71|-51|-91
+#science
+Quel est l'élément chimique de symbole W ?|Le tungstène|Le vanadium|Le bismuth|Le zirconium
+Quelle est la valeur approchée de la vitesse du son dans l'air à 20 °C ?|343 m/s|150 m/s|1 200 m/s|3 000 m/s
+Quel physicien a formulé le principe d'incertitude ?|Werner Heisenberg|Erwin Schrödinger|Max Planck|Paul Dirac
+Quel organite produit l'essentiel de l'énergie de la cellule ?|La mitochondrie|Le ribosome|Le noyau|L'appareil de Golgi
+Quelle base azotée remplace la thymine dans l'ARN ?|L'uracile|L'adénine|La guanine|La cytosine
+Quel est le métal liquide à température ambiante ?|Le mercure|Le plomb|L'étain|Le zinc
+Quel chimiste a proposé en 1869 un tableau périodique des éléments ?|Mendeleïev|Lavoisier|Dalton|Avogadro
+Quel type de roche est le marbre ?|Métamorphique|Sédimentaire|Magmatique|Volcanique
+Quelle loi relie tension, intensité et résistance ?|La loi d'Ohm|La loi de Boyle|La loi de Hooke|La loi de Faraday
+o:Classe ces ondes de la plus grande à la plus petite longueur d'onde|Ondes radio~mètres et plus|Infrarouge~micromètres|Lumière visible~400 à 800 nm|Rayons X~nanomètre et moins
+o:Classe ces éléments selon leur numéro atomique|Hydrogène~1|Carbone~6|Fer~26|Or~79
+a:Associe chaque grandeur à son unité|Force=Newton|Pression=Pascal|Énergie=Joule|Fréquence=Hertz
+a:Associe chaque symbole à son élément|Na=Sodium|K=Potassium|Pb=Plomb|Sn=Étain
+n:Combien d'éléments compte le tableau périodique actuel ?|118|80|150|3|éléments
+n:À quelle température le plomb fond-il environ ?|327|100|1000|40|°C
+l:Quelle particule transmet la force électromagnétique ?|Le photon|Photon
+l:Quelle science étudie les champignons ?|Mycologie
+l:Quel gaz noble porte le symbole Ne ?|Le néon|Neon
+m:Lesquels de ces gaz sont des gaz nobles ?|+L'argon|+Le krypton|+Le xénon|-L'azote|-Le chlore
+#monument
+Quel architecte a dessiné l'opéra de Sydney ?|Jørn Utzon|Alvar Aalto|Eero Saarinen|Oscar Niemeyer
+Quel empereur moghol fait bâtir le Taj Mahal ?|Shah Jahan|Akbar|Babur|Aurangzeb
+Dans quelle ville se trouve la basilique Sainte-Sophie ?|Istanbul|Athènes|Ravenne|Sofia
+Quel architecte a conçu le musée Guggenheim de Bilbao ?|Frank Gehry|Zaha Hadid|Santiago Calatrava|Richard Rogers
+Dans quelle ville se trouve le pont Charles, bordé de trente statues ?|Prague|Bratislava|Brno|Vienne
+Quel monument Louis II de Bavière fait-il construire sur un piton rocheux ?|Neuschwanstein|Sans-Souci|Hohenzollern|Nymphenburg
+Quel édifice de Casablanca possède un minaret de 200 mètres ?|La mosquée Hassan II|La Koutoubia|La tour Hassan|La Giralda
+Quel architecte a dessiné la chapelle de Ronchamp ?|Le Corbusier|Auguste Perret|Robert Mallet-Stevens|Tony Garnier
+Dans quel pays se trouve la cité de Chichén Itzá ?|Le Mexique|Le Guatemala|Le Honduras|Le Pérou
+o:Classe ces monuments du plus ancien au plus récent|Pyramide de Khéops~vers -2560|Parthénon~Ve siècle av. J.-C.|Colisée~Ier siècle|Notre-Dame de Paris~XIIe siècle
+o:Classe ces édifices du moins haut au plus haut|Arc de triomphe~50 m|Pyramide de Khéops~139 m aujourd'hui|Tour Eiffel~330 m|Burj Khalifa~828 m
+a:Associe chaque monument à sa ville|Le palais des Offices=Florence|Le palais du Belvédère=Vienne|Le musée de l'Ermitage=Saint-Pétersbourg|La tour de Belém=Lisbonne
+a:Associe chaque château à son département|Chambord=Loir-et-Cher|Azay-le-Rideau=Indre-et-Loire|Fontainebleau=Seine-et-Marne|Pierrefonds=Oise
+n:En quelle année la tour Eiffel est-elle achevée ?|1889|1850|1920|0|
+n:Quelle est la hauteur de la flèche de la cathédrale de Strasbourg ?|142|80|200|10|m
+l:Quel architecte est l'auteur de l'opéra de Paris inauguré en 1875 ?|Charles Garnier|Garnier
+l:Dans quelle ville se trouve le palais des Doges ?|Venise
+l:Quelle cité nabatéenne abrite le Khazneh ?|Pétra|Petra
+m:Quels monuments se trouvent à Rome ?|+Le Panthéon d'Agrippa|+Le château Saint-Ange|+La basilique Saint-Pierre-aux-Liens|-Le Ponte Vecchio|-La Scala
+#france
+Combien de départements compte la France, outre-mer compris ?|101|95|96|100
+Quelle est la préfecture de la Lozère ?|Mende|Rodez|Aurillac|Privas
+Quel est le plus grand lac naturel entièrement situé en France métropolitaine ?|Le lac du Bourget|Le lac d'Annecy|Le lac Léman|Le lac de Serre-Ponçon
+Quel fromage bleu de brebis vient de l'Aveyron ?|Le roquefort|Le laguiole|Le cantal|Le reblochon
+Dans quelle ville se trouve la tapisserie dite de la reine Mathilde ?|Bayeux|Caen|Rouen|Angers
+Quel fleuve prend sa source au mont Gerbier-de-Jonc ?|La Loire|L'Allier|Le Rhône|L'Ardèche
+Qui a composé la « Marseillaise » ?|Rouget de Lisle|Hector Berlioz|Gossec|Méhul
+Dans quelle ville siège le Parlement européen pour ses sessions plénières ?|Strasbourg|Lille|Bruxelles|Lyon
+Quelle est la préfecture de La Réunion ?|Saint-Denis|Saint-Pierre|Saint-Paul|Fort-de-France
+o:Classe ces présidents de la Ve République dans l'ordre|Georges Pompidou~1969|Valéry Giscard d'Estaing~1974|François Mitterrand~1981|Jacques Chirac~1995
+o:Classe ces fleuves du plus court au plus long|Garonne~environ 600 km|Seine~777 km|Rhône~812 km|Loire~environ 1 010 km
+a:Associe chaque préfecture à son département|Vesoul=Haute-Saône|Tulle=Corrèze|Foix=Ariège|Guéret=Creuse
+a:Associe chaque spécialité à sa ville|Les calissons=Aix-en-Provence|Les bêtises=Cambrai|La nougatine=Nevers|Les rillettes=Le Mans
+n:Quelle est l'altitude officielle du puy de Dôme ?|1465|800|2500|80|m
+n:En quelle année la Corse devient-elle française ?|1768|1700|1850|5|
+l:Quelle est la préfecture du Finistère ?|Quimper
+l:Quel canal, dû à Pierre-Paul Riquet, relie Toulouse à la Méditerranée ?|Le canal du Midi|Canal du Midi
+l:Comment appelle-t-on les habitants de Saint-Étienne ?|Stéphanois
+m:Quels départements ont une côte sur la Manche ?|+Le Calvados|+La Somme|+Les Côtes-d'Armor|-L'Orne|-La Mayenne
+#religion
+Quel concile s'ouvre en 325 et débat de l'arianisme ?|Nicée|Trente|Chalcédoine|Latran
+Quel prophète est avalé par un grand poisson ?|Jonas|Élie|Ézéchiel|Isaïe
+Quel livre sacré sikh est considéré comme un guru vivant ?|Le Guru Granth Sahib|Les Upanishad|L'Avesta|Le Tao Te King
+Quelle est la première sourate du Coran ?|Al-Fatiha|Al-Baqara|Al-Ikhlas|Ya-Sin
+Quel mot désigne les cinq premiers livres de la Bible ?|Le Pentateuque|La Septante|La Vulgate|Les Évangiles
+Qui traduit la Bible en latin, dans la version appelée Vulgate ?|Saint Jérôme|Saint Augustin|Saint Ambroise|Saint Benoît
+Quel texte hindou relate le dialogue entre Krishna et Arjuna ?|La Bhagavad-Gita|Le Ramayana|Les Védas|Les Puranas
+Sous quel arbre le Bouddha atteint-il l'Éveil ?|Un figuier|Un olivier|Un cèdre|Un bananier
+Quelle fête commémore la sortie d'Égypte dans le judaïsme ?|Pessah|Souccot|Chavouot|Pourim
+o:Classe ces fêtes chrétiennes dans l'ordre de l'année civile|Épiphanie~janvier|Pâques~mars ou avril|Ascension~40e jour de Pâques|Assomption~15 août
+o:Classe ces livres dans l'ordre de la Bible|Genèse~1er|Exode~2e|Lévitique~3e|Nombres~4e
+a:Associe chaque évangéliste à son symbole|Marc=Le lion|Luc=Le taureau|Jean=L'aigle|Matthieu=L'homme ailé
+a:Associe chaque religion à son texte|Judaïsme=La Torah|Islam=Le Coran|Hindouisme=Les Védas|Zoroastrisme=L'Avesta
+n:Combien de sourates compte le Coran ?|114|50|200|5|sourates
+n:Combien de psaumes compte le livre des Psaumes dans la Bible ?|150|60|250|5|psaumes
+l:Quel est le nom de la montagne où Moïse reçoit les Tables de la Loi ?|Le mont Sinaï|Sinai|Horeb
+l:Quel jour du calendrier juif est celui du Grand Pardon ?|Yom Kippour|Kippour
+l:Quel saint fonde l'ordre des Frères mineurs en Italie ?|François d'Assise|Saint François|Saint François d'Assise
+m:Lesquels font partie des douze apôtres ?|+Barthélemy|+Philippe|+Thaddée|-Barnabé|-Nicodème
+#guerre
+Quel nom de code désignait le Débarquement de Normandie ?|Overlord|Torch|Market Garden|Barbarossa
+Quelle guerre se termine par les accords d'Évian en 1962 ?|La guerre d'Algérie|La guerre d'Indochine|La guerre du Rif|La crise de Suez
+Quel maréchal soviétique prend Berlin en 1945 ?|Joukov|Rokossovski|Timochenko|Boudienny
+Quel roi perse commande à la bataille des Thermopyles ?|Xerxès Ier|Darius Ier|Cyrus II|Artaxerxès
+Quelle bataille de 1815 précède de deux jours Waterloo, et fut la dernière victoire de Napoléon ?|Ligny|Montmirail|Champaubert|Wagram
+Quelle guerre oppose les Lancastre et les York ?|La guerre des Deux-Roses|La guerre de Cent Ans|La guerre civile anglaise|La guerre des Barons
+Quel char lourd allemand de 57 tonnes apparaît en 1942 ?|Le Tigre I|Le Panther|Le Leopard|Le Puma
+Quel incident sert de prétexte à l'engagement américain massif au Vietnam ?|Le golfe du Tonkin|La baie des Cochons|L'offensive du Têt|My Lai
+Quelle défaite de septembre 1870 entraîne la capture de Napoléon III ?|Sedan|Metz|Reichshoffen|Gravelotte
+o:Classe ces batailles de la plus ancienne à la plus récente|Marathon~-490|Alésia~-52|Azincourt~1415|Valmy~1792
+o:Classe ces événements de la Seconde Guerre mondiale|Attaque de Pearl Harbor~décembre 1941|Fin de la bataille de Stalingrad~février 1943|Débarquement de Normandie~juin 1944|Bombardement d'Hiroshima~août 1945
+a:Associe chaque chef à son pays pendant la Seconde Guerre mondiale|Montgomery=Royaume-Uni|Patton=États-Unis|Rommel=Allemagne|Leclerc=France
+a:Associe chaque bataille à son vainqueur|Austerlitz=Napoléon|Hastings=Guillaume le Conquérant|Zama=Scipion|Issos=Alexandre
+n:En quelle année a lieu la bataille d'Azincourt ?|1415|1300|1500|10|
+n:Combien de jours environ dure la bataille de Verdun ?|300|50|700|30|jours
+l:Quelle ville des Pays-Bas fut « un pont trop loin » en 1944 ?|Arnhem
+l:Quel général américain dirige les forces alliées en Europe en 1944 ?|Dwight Eisenhower|Eisenhower
+l:Quel nom porte l'invasion allemande de l'URSS en 1941 ?|Barbarossa|Opération Barbarossa
+m:Quels pays formaient la Triple-Entente en 1914 ?|+La France|+Le Royaume-Uni|+La Russie|-L'Italie|-Les États-Unis
+#sport
+Quel pays a gagné le plus de Coupes du monde de football masculines avant 2026 ?|Le Brésil|L'Allemagne|L'Italie|L'Argentine
+Quelle gymnaste obtient la première note de 10 aux JO, en 1976 ?|Nadia Comăneci|Olga Korbut|Larissa Latynina|Mary Lou Retton
+Quel cycliste belge était surnommé « le Cannibale » ?|Eddy Merckx|Rik Van Looy|Roger De Vlaeminck|Lucien Van Impe
+Quelle est la hauteur réglementaire d'un panier de basket ?|3,05 m|2,90 m|3,20 m|3,50 m
+Dans quel sport attribue-t-on la Ryder Cup ?|Le golf|Le tennis|La voile|L'équitation
+Quel joueur a remporté quatorze fois Roland-Garros ?|Rafael Nadal|Novak Djokovic|Björn Borg|Roger Federer
+Quel perchiste a battu 35 fois le record du monde, avant Renaud Lavillenie ?|Sergueï Bubka|Maksim Tarasov|Igor Trandenkov|Rodion Gataullin
+Combien de trous compte un parcours de golf classique ?|18|9|12|21
+Quel art martial japonais se pratique avec un sabre en bambou ?|Le kendo|L'aïkido|Le iaïdo|Le sumo
+o:Classe ces villes selon leurs JO d'été|Barcelone~1992|Sydney~2000|Pékin~2008|Rio~2016
+o:Classe ces distances de la plus courte à la plus longue|Un terrain de tennis~23,77 m|Un bassin olympique~50 m|Une piste d'athlétisme~400 m|Un marathon~42,195 km
+a:Associe chaque sportif à sa discipline|Tony Parker=Basket|Martin Fourcade=Biathlon|Alain Prost=Formule 1|Laure Manaudou=Natation
+a:Associe chaque trophée à son sport|Coupe Davis=Tennis|Coupe Stanley=Hockey sur glace|Super Bowl=Football américain|America's Cup=Voile
+n:Quel est le record du monde du 100 m d'Usain Bolt, en centièmes de seconde ?|958|900|1050|6|centièmes
+n:Combien de joueurs une équipe de rugby à XV compte-t-elle avec les remplaçants inscrits ?|23|15|35|0|joueurs
+l:Quel boxeur bat George Foreman à Kinshasa en 1974 ?|Mohamed Ali|Muhammad Ali|Ali
+l:Dans quelle ville grecque se tenaient les Jeux antiques ?|Olympie
+l:Quel footballeur a marqué 13 buts lors de la seule Coupe du monde 1958 ?|Just Fontaine|Fontaine
+m:Quelles épreuves font partie du décathlon ?|+Le lancer du disque|+Le saut à la perche|+Le 1 500 m|-Le triple saut|-Le lancer du marteau
+#animaux
+Quel mammifère, comme les échidnés, pond des œufs ?|L'ornithorynque|Le kangourou|Le tatou|Le pangolin
+Combien de cœurs possède une pieuvre ?|3|1|2|8
+Quel oiseau peut voler à reculons ?|Le colibri|Le martinet|L'albatros|Le faucon
+Comment s'appelle le cri du chameau ou du dromadaire ?|Le blatèrement|Le barrissement|Le glapissement|Le feulement
+Quel animal a la plus longue gestation parmi les mammifères terrestres ?|L'éléphant|Le rhinocéros|La girafe|La jument
+Quel est le plus gros lézard du monde ?|Le dragon de Komodo|L'iguane vert|Le varan du Nil|Le monstre de Gila
+À quelle famille appartient la hyène, plus proche des félins que des chiens ?|Les hyénidés|Les canidés|Les félidés|Les mustélidés
+Comment appelle-t-on la femelle du sanglier ?|La laie|La hase|La chevrette|La daine
+Quel animal dort dans l'eau en se tenant parfois « la main » ?|La loutre de mer|Le phoque|Le castor|Le dauphin
+o:Classe ces animaux du plus lent au plus rapide en pointe|Tortue terrestre~moins de 1 km/h|Éléphant~environ 40 km/h|Cheval de course~environ 70 km/h|Guépard~environ 110 km/h
+o:Classe ces animaux selon leur durée de gestation|Souris~3 semaines|Chatte~9 semaines|Femme~9 mois|Éléphante~22 mois
+a:Associe chaque animal à son petit|Lièvre=Levraut|Cerf=Faon|Sanglier=Marcassin|Oie=Oison
+a:Associe chaque animal à son cri|Éléphant=Barrit|Renard=Glapit|Hibou=Hulule|Cigogne=Craquette
+n:Combien de vertèbres cervicales possède une girafe ?|7|3|30|0|vertèbres
+n:Combien d'estomacs ou compartiments gastriques a une vache ?|4|1|8|0|compartiments
+l:Quel mammifère africain est couvert d'écailles et très braconné ?|Le pangolin|Pangolin
+l:Comment appelle-t-on la femelle du lièvre ?|La hase|Hase
+l:Quel singe est notre plus proche parent, avec le chimpanzé ?|Le bonobo|Bonobo
+m:Lesquels de ces animaux sont des marsupiaux ?|+Le koala|+Le wombat|+L'opossum|-La loutre|-Le paresseux
+#cuisine
+Quel ingrédient colore le risotto à la milanaise ?|Le safran|Le curcuma|Le paprika|La tomate
+Quelle sauce mère associe un roux blanc et du lait ?|La béchamel|Le velouté|L'espagnole|La hollandaise
+Que contient la sauce béarnaise que n'a pas la hollandaise ?|De l'estragon|De la moutarde|Du basilic|De la crème
+De quel animal provient le lait de la vraie mozzarella di bufala ?|La bufflonne|La brebis|La chèvre|La vache
+Quelle épice est la plus chère au monde au poids ?|Le safran|La vanille|La cardamome|Le poivre long
+Quel cépage blanc domine à Chablis ?|Le chardonnay|Le sauvignon|Le riesling|Le chenin
+Que signifie « blanchir » un légume ?|Le plonger brièvement dans l'eau bouillante|Le cuire dans du lait|Le peler|Le congeler
+De quel pays vient le ceviche dont il est le plat national ?|Le Pérou|Le Mexique|Le Chili|Cuba
+Quelle céréale sert à faire le vrai saké ?|Le riz|L'orge|Le blé|Le millet
+o:Classe ces cuissons du bœuf, de la moins à la plus cuite|Bleu~environ 45 °C|Saignant~environ 50-52 °C|À point~environ 56-60 °C|Bien cuit~plus de 65 °C
+o:Classe ces cuissons du sucre par température croissante|Filet~environ 105 °C|Petit boulé~environ 115 °C|Grand cassé~environ 150 °C|Caramel~160 °C et plus
+a:Associe chaque plat à son pays|Moussaka=Grèce|Goulasch=Hongrie|Bibimbap=Corée|Pastel de nata=Portugal
+a:Associe chaque fromage à sa région|Munster=Alsace|Maroilles=Nord|Saint-nectaire=Auvergne|Ossau-iraty=Pays basque
+n:Combien de centilitres contient un magnum de vin ?|150|75|600|0|cl
+n:Combien de grammes de farine pèse environ une tasse américaine ?|125|50|300|15|g
+l:Quel gâteau, à base de choux en couronne et de crème pralinée, évoque une course cycliste ?|Paris-Brest
+l:Quelle purée de pois chiches est faite avec du tahini ?|Houmous|Hummus|Houmos
+l:Quelles sœurs auraient inventé une tarte renversée à Lamotte-Beuvron ?|Tatin|Les sœurs Tatin
+m:Quels ingrédients entrent dans le pesto génois traditionnel ?|+Du basilic|+Des pignons|+Du pecorino|-De la crème|-Des tomates
+#litterature
+Quel roman s'ouvre par « Longtemps, je me suis couché de bonne heure » ?|Du côté de chez Swann|Madame Bovary|L'Étranger|Voyage au bout de la nuit
+Qui a écrit « Cent ans de solitude » ?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Pablo Neruda
+Quel écrivain a refusé le prix Nobel en 1964 ?|Jean-Paul Sartre|Albert Camus|Samuel Beckett|André Malraux
+Quelle est l'héroïne du « Rouge et le Noir », épouse du maire de Verrières ?|Madame de Rênal|Mathilde de La Mole|Emma Bovary|Eugénie Grandet
+Quel recueil de Baudelaire est condamné en 1857 ?|Les Fleurs du mal|Le Spleen de Paris|Les Paradis artificiels|Mon cœur mis à nu
+Sous quel nom Romain Gary gagne-t-il un second prix Goncourt ?|Émile Ajar|Boris Vian|Vernon Sullivan|Paul Pavlowitch
+Quel auteur a créé le détective Philip Marlowe ?|Raymond Chandler|Dashiell Hammett|Georges Simenon|James Ellroy
+Quel roman de Perec est écrit sans la lettre « e » ?|La Disparition|Les Choses|La Vie mode d'emploi|W
+Dans « Germinal », quel est le nom du mineur héros ?|Étienne Lantier|Jean Valjean|Claude Lantier|Gervaise Macquart
+o:Classe ces auteurs selon leur naissance|Rabelais~fin du XVe siècle|Molière~1622|Voltaire~1694|Balzac~1799
+o:Classe ces romans selon leur parution|Notre-Dame de Paris~1831|Madame Bovary~1857|L'Assommoir~1877|L'Étranger~1942
+a:Associe chaque roman à son auteur|Crime et Châtiment=Dostoïevski|Anna Karénine=Tolstoï|Le Procès=Kafka|Ulysse=Joyce
+a:Associe chaque pseudonyme au vrai nom|Voltaire=François-Marie Arouet|Stendhal=Henri Beyle|Molière=Jean-Baptiste Poquelin|George Sand=Aurore Dupin
+n:Combien de romans compte le cycle des Rougon-Macquart de Zola ?|20|5|40|1|romans
+n:En quelle année Victor Hugo meurt-il ?|1885|1850|1910|3|
+l:Qui a écrit « 1984 » ?|George Orwell|Orwell
+l:Quel est le prénom du géant père de Pantagruel ?|Gargantua
+l:Quelle autrice a écrit « Mémoires d'Hadrien » ?|Marguerite Yourcenar|Yourcenar
+m:Quelles pièces sont de Racine ?|+Phèdre|+Andromaque|+Britannicus|-Le Cid|-Cinna
+#jeuxvideo
+Quel créateur est à l'origine de Mario et de Zelda ?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Yu Suzuki
+Quel studio a développé « The Witcher 3 » ?|CD Projekt Red|BioWare|Bethesda|Larian
+Dans quel royaume se déroulent la plupart des « Zelda » ?|Hyrule|Azeroth|Tamriel|Bordeciel
+Quel est le nom de l'héroïne de « Metroid » ?|Samus Aran|Lara Croft|Jill Valentine|Aloy
+Quel Français a créé « Rayman » ?|Michel Ancel|Éric Chahi|David Cage|Frédérick Raynal
+Quel jeu de 1991 d'Éric Chahi raconte Lester dans un monde étranger ?|Another World|Flashback|Alone in the Dark|Heart of Darkness
+Quelle console de Sega est la dernière, sortie en 1998 au Japon ?|La Dreamcast|La Saturn|La Mega Drive|La Game Gear
+Dans quelle ville sous-marine se déroule « BioShock » ?|Rapture|Columbia|Atlantis|Arcadia
+Quel est le nom de l'intelligence artificielle ennemie de « Portal » ?|GLaDOS|SHODAN|Cortana|HAL
+o:Classe ces consoles selon leur sortie au Japon ou aux États-Unis|NES~1983|PlayStation~1994|Xbox~2001|Nintendo Switch~2017
+o:Classe ces jeux du plus ancien au plus récent|Pong~1972|Pac-Man~1980|Tetris~1984|Doom~1993
+a:Associe chaque héros à son jeu|Kratos=God of War|Joel=The Last of Us|Geralt=The Witcher|Arthur Morgan=Red Dead Redemption II
+a:Associe chaque série à son éditeur|Assassin's Creed=Ubisoft|Halo=Microsoft|Final Fantasy=Square Enix|Street Fighter=Capcom
+n:Combien de Pokémon comptait la première génération ?|151|100|250|0|Pokémon
+n:En quelle année sort la première version complète de « Minecraft » ?|2011|2003|2018|1|
+l:Quel est le nom du créateur russe de Tetris ?|Alexeï Pajitnov|Pajitnov|Alexey Pajitnov
+l:Quel est le prénom du frère de Mario ?|Luigi
+l:Dans quel jeu incarne-t-on Gordon Freeman ?|Half-Life|Half Life
+m:Quels personnages sont jouables dans le premier « Street Fighter II » ?|+Guile|+Blanka|+Dhalsim|-Scorpion|-Akuma
+#techno
+Quel mathématicien donne son nom à un test évaluant l'intelligence d'une machine ?|Alan Turing|John von Neumann|Claude Shannon|Kurt Gödel
+Que signifie « HTTP » ?|HyperText Transfer Protocol|High Transfer Text Protocol|Hyper Tool Transfer Program|HyperText Terminal Process
+Qui invente le World Wide Web au CERN en 1989 ?|Tim Berners-Lee|Vint Cerf|Marc Andreessen|Robert Cailliau
+Quelle base utilise le système hexadécimal ?|16|8|2|60
+Qui a lancé le noyau Linux en 1991 ?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+Quel langage a été créé par Guido van Rossum ?|Python|Java|Ruby|Perl
+Quel réseau militaire et universitaire est l'ancêtre d'Internet ?|ARPANET|Minitel|Usenet|Cyclades
+Quelle programmeuse a popularisé le mot « bug » et contribué au COBOL ?|Grace Hopper|Ada Lovelace|Margaret Hamilton|Hedy Lamarr
+Quel composant exécute les instructions d'un ordinateur ?|Le processeur|La mémoire vive|Le disque dur|L'alimentation
+o:Classe ces unités de la plus petite à la plus grande|Mégaoctet~10⁶ octets|Gigaoctet~10⁹ octets|Téraoctet~10¹² octets|Pétaoctet~10¹⁵ octets
+o:Classe ces services selon leur lancement|Google~1998|Wikipédia~2001|YouTube~2005|Instagram~2010
+a:Associe chaque fondateur à son entreprise|Larry Page=Google|Bill Gates=Microsoft|Steve Wozniak=Apple|Jack Dorsey=Twitter
+a:Associe chaque sigle à son sens|RAM=Mémoire vive|GPU=Processeur graphique|URL=Adresse web|VPN=Réseau privé virtuel
+n:En quelle année sort le premier iPhone ?|2007|2000|2015|0|
+n:Combien vaut 2 puissance 10 ?|1024|200|2000|0|
+l:Quel réseau télématique français s'arrête en 2012 ?|Minitel|Le Minitel
+l:Comment écrit-on 10 en binaire ?|1010
+l:Quelle comtesse est souvent présentée comme la première programmeuse ?|Ada Lovelace|Lovelace
+m:Lesquels sont des langages de programmation ?|+Rust|+Kotlin|+Haskell|-Photoshop|-Bluetooth
+#art
+Quel peintre a réalisé « La Jeune Fille à la perle » ?|Johannes Vermeer|Rembrandt|Frans Hals|Jan van Eyck
+Quel tableau donne son nom à l'impressionnisme ?|Impression, soleil levant|Le Déjeuner sur l'herbe|La Gare Saint-Lazare|Les Nymphéas
+Quel mouvement Marcel Duchamp influence-t-il avec ses ready-made ?|Le dadaïsme|Le fauvisme|Le réalisme|Le pointillisme
+Quel peintre est le chef de file du pointillisme ?|Georges Seurat|Camille Corot|Édouard Manet|Gustave Courbet
+Qui a sculpté « Le Baiser » et « Le Penseur » ?|Auguste Rodin|Antoine Bourdelle|Aristide Maillol|Camille Claudel
+Qui a peint « Les Ménines » ?|Diego Vélasquez|El Greco|Francisco de Goya|Zurbarán
+Dans quel musée se trouve « La Ronde de nuit » ?|Le Rijksmuseum|Le Louvre|La National Gallery|Le Prado
+Quelle technique consiste à peindre sur un enduit frais ?|La fresque|La gouache|L'aquarelle|La détrempe à sec
+Qui a peint « Le Jardin des délices » ?|Jérôme Bosch|Pieter Brueghel l'Ancien|Albrecht Dürer|Lucas Cranach
+o:Classe ces mouvements du plus ancien au plus récent|Renaissance~XVe-XVIe siècles|Baroque~XVIIe siècle|Impressionnisme~années 1870|Pop art~années 1950-1960
+o:Classe ces œuvres de la plus ancienne à la plus récente|La Joconde~début XVIe siècle|Les Ménines~1656|Le Radeau de la Méduse~1819|Guernica~1937
+a:Associe chaque tableau à son peintre|Le Cri=Edvard Munch|La Naissance de Vénus=Botticelli|Le Baiser=Gustav Klimt|La Liberté guidant le peuple=Delacroix
+a:Associe chaque artiste à son mouvement|Dalí=Surréalisme|Braque=Cubisme|Warhol=Pop art|Matisse=Fauvisme
+n:En quelle année Vincent van Gogh meurt-il ?|1890|1850|1930|4|
+n:Quelle est la hauteur du « David » de Michel-Ange, en centimètres (sans socle) ?|517|200|900|35|cm
+l:Quel sculpteur a créé « Les Bourgeois de Calais » ?|Auguste Rodin|Rodin
+l:Quelle peintre mexicaine est célèbre pour ses autoportraits ?|Frida Kahlo|Kahlo
+l:Quel artiste belge a peint « Ceci n'est pas une pipe » ?|René Magritte|Magritte
+m:Quels peintres sont impressionnistes ?|+Claude Monet|+Berthe Morisot|+Camille Pissarro|-Eugène Delacroix|-Jacques-Louis David
+#langue
+Quel est le pluriel de « chacal » ?|Chacals|Chacaux|Chacal|Chacaus
+Quelle figure de style associe deux mots contradictoires, comme « obscure clarté » ?|L'oxymore|La litote|L'anaphore|Le chiasme
+Que signifie « abscons » ?|Difficile à comprendre|Absent|Très bête|Absolu
+Quel mot est un palindrome ?|Ressasser|Rassembler|Retourner|Renverser
+Quel est le participe passé du verbe « absoudre » au masculin ?|Absous|Absolu|Absoudé|Absolvé
+Que désigne une « gageure » ?|Un défi difficile à relever|Une dette|Une cage|Une promesse
+Quel mot vient de l'arabe ?|Algèbre|Fenêtre|Robot|Kiosque
+Quelle orthographe est correcte ?|Dilemme|Dilemne|Dileme|Dillemme
+Que signifie « procrastiner » ?|Remettre au lendemain|Avancer vite|Mentir|Se plaindre
+o:Classe ces mots dans l'ordre alphabétique|Abscisse~1|Abscons~2|Absinthe~3|Absoudre~4
+o:Classe ces mots du moins au plus intense|Tiède~1|Chaud~2|Brûlant~3|Incandescent~4
+a:Associe chaque expression à son sens|Poser un lapin=Ne pas venir au rendez-vous|Avoir le cafard=Être triste|Tomber dans les pommes=S'évanouir|Vendre la mèche=Révéler un secret
+a:Associe chaque mot à sa langue d'origine|Sauna=Finnois|Robot=Tchèque|Kimono=Japonais|Kayak=Inuit
+n:Combien de membres compte l'Académie française au complet ?|40|10|80|0|sièges
+n:Combien de lettres compte le mot « anticonstitutionnellement » ?|25|15|35|0|lettres
+l:Quel mot désigne un mot de sens contraire ?|Antonyme|Contraire
+l:Quel verbe signifie « rendre muet d'étonnement », de la famille de « stupeur » ?|Stupéfier
+l:Quel accent porte la première lettre du mot « être » ?|Circonflexe|Accent circonflexe
+m:Quels mots sont féminins ?|+Une oasis|+Une échappatoire|+Une espèce|-Un pétale|-Un tentacule
+#espace
+Quel est le plus grand volcan connu du système solaire ?|Olympus Mons|Mauna Kea|Maxwell Montes|Pavonis Mons
+Quelle planète tourne « couchée » sur le côté ?|Uranus|Neptune|Vénus|Saturne
+Quel est le premier satellite artificiel, lancé en 1957 ?|Spoutnik 1|Explorer 1|Vostok 1|Astérix
+Quelle femme est la première à aller dans l'espace ?|Valentina Terechkova|Sally Ride|Svetlana Savitskaïa|Claudie Haigneré
+Quelle galaxie est la grande galaxie la plus proche de la nôtre ?|Andromède|Le Triangle|Le Tourbillon|Le Sombrero
+Quelle lune de Saturne possède une atmosphère dense ?|Titan|Encelade|Mimas|Europe
+Quel astronaute reste en orbite lunaire pendant Apollo 11 ?|Michael Collins|Buzz Aldrin|Jim Lovell|Pete Conrad
+Quelle sonde de la NASA survole Pluton en 2015 ?|New Horizons|Voyager 2|Cassini|Juno
+Quel est le premier Français dans l'espace, en 1982 ?|Jean-Loup Chrétien|Patrick Baudry|Thomas Pesquet|Jean-François Clervoy
+o:Classe ces planètes de la plus proche à la plus éloignée du Soleil|Vénus~2e|Mars~4e|Saturne~6e|Neptune~8e
+o:Classe ces planètes de la plus petite à la plus grande|Mercure~4 900 km de diamètre|Mars~6 800 km|Terre~12 700 km|Neptune~49 000 km
+a:Associe chaque lune à sa planète|Phobos=Mars|Ganymède=Jupiter|Titan=Saturne|Triton=Neptune
+a:Associe chaque mission à son objectif|Rosetta=Une comète|Curiosity=Mars|Cassini=Saturne|Parker=Le Soleil
+n:En combien de minutes environ la lumière du Soleil nous parvient-elle ?|8|1|30|1|minutes
+n:Combien d'hommes ont marché sur la Lune pendant le programme Apollo ?|12|2|30|0|hommes
+l:Quel est le nom du premier homme dans l'espace ?|Youri Gagarine|Gagarine
+l:Quelle étoile est la plus brillante du ciel nocturne ?|Sirius
+l:Quelle planète naine a perdu son statut de planète en 2006 ?|Pluton
+m:Quelles planètes sont des géantes gazeuses ou de glace ?|+Saturne|+Uranus|+Neptune|-Mars|-Vénus
+#corps
+Quel est le plus petit os du corps humain ?|L'étrier|Le marteau|L'enclume|Le pisiforme
+Quel organe produit l'insuline ?|Le pancréas|Le foie|La rate|La thyroïde
+Combien de paires de côtes possède en général un humain ?|12|10|14|24
+Quelle partie de l'œil lui donne sa couleur ?|L'iris|La rétine|La cornée|Le cristallin
+Quel est le groupe sanguin dit « donneur universel » de globules rouges ?|O négatif|AB positif|A négatif|B positif
+Quelle est la plus grosse artère du corps ?|L'aorte|La carotide|La fémorale|L'artère pulmonaire
+Quelles cellules transportent l'oxygène ?|Les globules rouges|Les globules blancs|Les plaquettes|Les neurones
+Dans quelle partie du corps se trouve le muscle couturier ?|La cuisse|Le bras|Le dos|Le cou
+Quelle vitamine la peau fabrique-t-elle au soleil ?|La vitamine D|La vitamine C|La vitamine K|La vitamine B12
+o:Classe ces étapes du trajet des aliments|Œsophage~1|Estomac~2|Intestin grêle~3|Côlon~4
+o:Classe ces parties du corps de haut en bas|Clavicule~1|Sternum~2|Rotule~3|Malléole~4
+a:Associe chaque organe à l'adjectif correspondant|Foie=Hépatique|Rein=Rénal|Cœur=Cardiaque|Poumon=Pulmonaire
+a:Associe chaque os à son emplacement|Radius=L'avant-bras|Tibia=La jambe|Omoplate=Le dos|Mandibule=La mâchoire
+n:Combien de vertèbres compte la colonne d'un adulte, sacrum et coccyx détaillés ?|33|15|50|1|vertèbres
+n:Combien de litres de sang contient environ un adulte ?|5|1|15|1|litres
+l:Quel os relie l'épaule au coude ?|L'humérus|Humerus
+l:Quel muscle sépare le thorax de l'abdomen et permet de respirer ?|Le diaphragme|Diaphragme
+l:Quel tendon relie le mollet au talon ?|Le tendon d'Achille|Achille
+m:Quels os se trouvent dans l'oreille moyenne ?|+Le marteau|+L'enclume|+L'étrier|-Le vomer|-L'atlas
+#transport
+Quel avion supersonique franco-britannique cesse ses vols en 2003 ?|Le Concorde|Le Tupolev 144|La Caravelle|Le Comet
+Quels frères réalisent en 1903 le premier vol motorisé contrôlé ?|Les frères Wright|Les frères Montgolfier|Les frères Voisin|Les frères Farman
+Quel aviateur traverse la Manche en avion en 1909 ?|Louis Blériot|Roland Garros|Charles Lindbergh|Clément Ader
+Quel constructeur a produit la 2 CV ?|Citroën|Renault|Peugeot|Simca
+Quel constructeur a pour emblème un cheval cabré ?|Ferrari|Porsche|Lamborghini|Maserati
+Quelle ville a ouvert le premier métro du monde en 1863 ?|Londres|Paris|New York|Budapest
+Que signifie le sigle TGV ?|Train à grande vitesse|Transport général voyageurs|Train grand voyage|Transit à grande vitesse
+De quel pays vient le constructeur Škoda ?|La Tchéquie|La Pologne|La Slovaquie|La Suède
+Quel nom porte l'avion de Lindbergh, qui traverse l'Atlantique en 1927 ?|Spirit of St. Louis|Oiseau blanc|Enola Gay|Croix-du-Sud
+o:Classe ces inventions de la plus ancienne à la plus récente|Montgolfière~1783|Draisienne~1817|Automobile de Benz~1886|Hélicoptère de série~années 1940
+o:Classe ces voitures selon leur lancement|Ford T~1908|Citroën 2 CV~1948|Renault 4~1961|Renault Twingo~1993
+a:Associe chaque constructeur à son pays|Volvo=Suède|Seat=Espagne|Hyundai=Corée du Sud|Tata=Inde
+a:Associe chaque code à son aéroport|CDG=Paris|JFK=New York|LHR=Londres|FCO=Rome
+n:En quelle année ouvre la première ligne de TGV, entre Paris et Lyon ?|1981|1960|2000|1|
+n:Quelle est la longueur du tunnel sous la Manche ?|50|10|100|4|km
+l:Quel ingénieur allemand donne son nom au moteur à allumage par compression ?|Rudolf Diesel|Diesel
+l:Quel dirigeable allemand s'embrase à Lakehurst en 1937 ?|Hindenburg|Le Hindenburg
+l:Quel paquebot reliait Le Havre à New York et fut inauguré en 1962 ?|Le France|France|Paquebot France
+m:Quels constructeurs sont français ?|+Alpine|+Bugatti|+Peugeot|-Lancia|-Opel
+</script>
+<script>
+/* ---------- Plateau et pions en 3D (three.js) ---------- */
+const PAWNS=['Chat','Fusée','Robot','Canard','Dinosaure','Fantôme','Magicien','Champignon','Bonhomme de neige','Cavalier','Voiture','Pingouin'];
+const B3={ok:false,cv:null};
+B3.start=function(TH,calm){
+ const T=window.THREE,TAU=Math.PI*2,INK='#10163a';let ren,scene,cam,sun,hub,root,lay=null,key='',hubKey='',pawns={},tg=[],marks=[],floats=[],view={t:new T.Vector3,az:0,pol:.9,d:12},want={t:new T.Vector3,az:0,pol:.9,d:12},busy=0,tw=[],die,cur=null,wide=false,W=0,H=0,reg={w:1,h:1,x:0,y:0},off=null,last=0,V=null,thumbR,thumbs={};
+ const mats={},M=(c,o={})=>mats[c+(o.e||'')]??=new T.MeshStandardMaterial({color:c,roughness:.55,...(o.e?{emissive:c,emissiveIntensity:o.e}:{})});
+ const mk=(g,c,p=[0,0,0],r=[0,0,0],s=[1,1,1])=>{const m=new T.Mesh(g,typeof c==='string'?M(c):c);m.position.set(...p);m.rotation.set(...r);m.scale.set(...s);m.castShadow=m.receiveShadow=true;return m};
+ const S=r=>new T.SphereGeometry(r,22,16),C=(a,b,h,n=22)=>new T.CylinderGeometry(a,b,h,n),K=(r,h,n=22)=>new T.ConeGeometry(r,h,n),X=(w,h,d)=>new T.BoxGeometry(w,h,d),O=(r,t,a=TAU)=>new T.TorusGeometry(r,t,10,26,a);
+ const eyes=(y,z,dx=.09,r=.035)=>[mk(S(r),INK,[-dx,y,z]),mk(S(r),INK,[dx,y,z])];
+ const make=[ // chaque pion regarde vers +z ; c = couleur du joueur
+ c=>[mk(S(.3),c,[0,.42,0],[0,0,0],[1,1.15,.95]),mk(S(.25),c,[0,.9,.05]),mk(K(.09,.2),c,[-.14,1.13,.05],[0,0,.25]),mk(K(.09,.2),c,[.14,1.13,.05],[0,0,-.25]),...eyes(.94,.28),mk(S(.05),'#ffb3c7',[0,.86,.3]),mk(S(.16),'#ffffff',[0,.4,.2],[0,0,0],[1,1.3,.7]),mk(O(.2,.05,3.6),c,[.25,.42,-.22],[0,.6,-.6])],
+ c=>[mk(C(.2,.24,.62),'#ffffff',[0,.6,0]),mk(K(.2,.36),c,[0,1.09,0]),mk(S(.09),'#58c8f8',[0,.72,.17]),mk(O(.1,.025),INK,[0,.72,.2]),...[0,1,2].map(i=>mk(X(.05,.3,.26),c,[Math.sin(i*TAU/3+.5)*.28,.36,Math.cos(i*TAU/3+.5)*.28],[0,i*TAU/3+.5,0])),mk(K(.14,.24),'#ffa14a',[0,.2,0],[Math.PI,0,0])],
+ c=>[mk(X(.46,.42,.32),c,[0,.46,0]),mk(X(.38,.3,.3),'#ffffff',[0,.86,0]),...eyes(.88,.16,.09,.05),mk(X(.18,.03,.02),INK,[0,.77,.155]),mk(C(.015,.015,.16),INK,[0,1.09,0]),mk(S(.05),'#ff5a4e',[0,1.19,0]),mk(C(.055,.055,.36),INK,[-.3,.44,0],[0,0,-.2]),mk(C(.055,.055,.36),INK,[.3,.44,0],[0,0,.2]),mk(X(.13,.18,.2),INK,[-.12,.18,0]),mk(X(.13,.18,.2),INK,[.12,.18,0]),mk(S(.05),'#ffdf3a',[0,.5,.16])],
+ c=>[mk(S(.32),'#ffdf3a',[0,.38,-.03],[0,0,0],[1,.85,1.2]),mk(K(.12,.26),'#ffdf3a',[0,.5,-.42],[-1,0,0]),mk(S(.22),'#ffdf3a',[0,.84,.14]),mk(S(.1),'#ff8a2b',[0,.8,.37],[0,0,0],[1,.45,1.2]),...eyes(.92,.33),mk(O(.17,.06),c,[0,.64,.1],[Math.PI/2,0,0]),mk(S(.16),'#f2c71a',[-.3,.4,-.05],[0,0,0],[.4,.8,1.2]),mk(S(.16),'#f2c71a',[.3,.4,-.05],[0,0,0],[.4,.8,1.2])],
+ c=>[mk(S(.3),c,[0,.45,-.02],[0,0,0],[.9,1.1,1]),mk(S(.2),c,[0,.95,.12],[0,0,0],[.95,.95,1.35]),mk(C(.13,.2,.34),c,[0,.74,.04],[.15,0,0]),mk(K(.17,.6),c,[0,.32,-.45],[-1.85,0,0]),mk(C(.09,.1,.24),c,[-.16,.2,.04]),mk(C(.09,.1,.24),c,[.16,.2,.04]),mk(S(.2),'#fff3cf',[0,.44,.15],[0,0,0],[.85,1.15,.75]),...eyes(1.03,.27,.12),...[[1.17,.02],[1,-.12],[.78,-.22],[.55,-.32]].map(([y,z])=>mk(K(.07,.15,4),'#ff7a66',[0,y,z],[-.7,0,0]))],
+ c=>[mk(S(.31),'#ffffff',[0,.78,0]),mk(C(.31,.35,.46),'#ffffff',[0,.54,0]),...[0,1,2,3,4,5].map(i=>mk(S(.125),'#ffffff',[Math.sin(i*TAU/6)*.24,.31,Math.cos(i*TAU/6)*.24])),...eyes(.84,.28,.1,.055),mk(S(.05),INK,[0,.7,.3],[0,0,0],[1,1.4,.6]),mk(K(.15,.3),c,[0,1.19,0]),mk(O(.15,.035),c,[0,1.06,0],[Math.PI/2,0,0])],
+ c=>[mk(K(.36,.72),c,[0,.5,0]),mk(S(.19),'#ffd9b8',[0,.86,.02]),mk(K(.15,.36),'#ffffff',[0,.68,.13],[Math.PI-.25,0,0]),...eyes(.89,.2,.07,.028),mk(C(.3,.3,.03),c,[0,.99,0]),mk(K(.2,.46),c,[0,1.22,0],[-.12,0,0]),mk(S(.04),'#ffdf3a',[0,1.08,.19]),mk(C(.025,.025,.95),'#8a5a36',[.36,.6,.1]),mk(S(.08),'#58c8f8',[.36,1.1,.1])],
+ c=>[mk(C(.17,.23,.48),'#fff3dd',[0,.38,0]),mk(new T.SphereGeometry(.42,26,14,0,TAU,0,Math.PI/2),c,[0,.6,0],[0,0,0],[1,1.05,1]),mk(C(.42,.36,.06),'#fff3dd',[0,.59,0]),...eyes(.42,.19,.07),...[[0,.99,.14],[.26,.82,.2],[-.27,.84,.18],[.18,.9,-.25],[-.2,.88,-.24]].map(p=>mk(S(.085),'#ffffff',p))],
+ c=>[mk(S(.3),'#ffffff',[0,.38,0]),mk(S(.22),'#ffffff',[0,.82,0]),...eyes(.88,.2,.08),mk(K(.045,.22),'#ff8a2b',[0,.81,.3],[Math.PI/2,0,0]),mk(O(.19,.055),c,[0,.65,0],[Math.PI/2,0,0]),mk(X(.09,.26,.05),c,[.13,.53,.24],[.2,0,-.15]),mk(C(.25,.25,.03),INK,[0,1.0,0]),mk(C(.16,.16,.22),INK,[0,1.12,0]),mk(C(.163,.163,.05),c,[0,1.05,0]),mk(S(.03),INK,[0,.45,.29]),mk(S(.03),INK,[0,.34,.3])],
+ c=>[mk(C(.2,.3,.22),c,[0,.24,0]),mk(C(.14,.2,.5),c,[0,.56,-.04],[.12,0,0]),mk(S(.2),c,[0,.86,0],[0,0,0],[.8,1.1,1]),mk(X(.2,.2,.4),c,[0,.86,.2],[.35,0,0]),mk(K(.05,.16),c,[-.08,1.12,-.02]),mk(K(.05,.16),c,[.08,1.12,-.02]),mk(X(.07,.6,.12),INK,[0,.82,-.18],[.12,0,0]),mk(S(.03),INK,[-.13,.93,.14]),mk(S(.03),INK,[.13,.93,.14]),mk(O(.2,.03),'#ffffff',[0,.36,0],[Math.PI/2,0,0])],
+ c=>[mk(X(.5,.22,.86),c,[0,.34,0]),mk(X(.42,.22,.44),'#ffffff',[0,.55,-.06]),mk(X(.36,.15,.46),'#58c8f8',[0,.55,-.06]),mk(X(.43,.03,.46),c,[0,.67,-.06]),...[[-.26,.26],[.26,.26],[-.26,-.26],[.26,-.26]].map(([x,z])=>mk(C(.13,.13,.1),INK,[x,.24,z],[0,0,Math.PI/2])),mk(S(.055),'#fff6b0',[-.16,.36,.43]),mk(S(.055),'#fff6b0',[.16,.36,.43]),mk(X(.12,.01,.88),'#ffffff',[0,.455,0])],
+ c=>[mk(S(.31),INK,[0,.48,0],[0,0,0],[1,1.3,.95]),mk(S(.24),'#ffffff',[0,.44,.12],[0,0,0],[.95,1.3,.85]),mk(S(.22),INK,[0,.93,.02]),mk(S(.09),'#ffffff',[-.09,.95,.17]),mk(S(.09),'#ffffff',[.09,.95,.17]),...eyes(.96,.26,.08,.03),mk(K(.06,.17),'#ff8a2b',[0,.88,.29],[Math.PI/2,0,0]),mk(O(.2,.055),c,[0,.75,.02],[Math.PI/2,0,0]),mk(S(.12),INK,[-.31,.5,0],[0,0,-.3],[.4,1.7,.9]),mk(S(.12),INK,[.31,.5,0],[0,0,.3],[.4,1.7,.9]),mk(S(.1),'#ff8a2b',[-.13,.14,.14],[0,0,0],[1,.4,1.5]),mk(S(.1),'#ff8a2b',[.13,.14,.14],[0,0,0],[1,.4,1.5])]];
+ const pawn=(i,c)=>{const g=new T.Group;g.add(mk(C(.38,.42,.1,30),c,[0,.05,0]),mk(C(.34,.38,.03,30),'#ffffff',[0,.115,0]),...make[i%make.length](c));return g};
+ const lights=s=>{s.add(new T.HemisphereLight('#ffffff','#5566cc',1.9));const l=new T.DirectionalLight('#fff4dd',2.6);l.position.set(4,9,6);s.add(l,l.target);return l};
+ B3.thumb=(i,c)=>{const k=i+c;if(thumbs[k])return thumbs[k];try{
+  if(!thumbR){const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(168,168,false);const s=new T.Scene;lights(s);const m=new T.PerspectiveCamera(26,1,.1,20);m.position.set(1.5,1.75,3.6);m.lookAt(0,.62,0);thumbR={r,s,m}}
+  const g=pawn(i,c);thumbR.s.add(g);thumbR.r.render(thumbR.s,thumbR.m);thumbR.s.remove(g);g.traverse(o=>o.geometry?.dispose());return thumbs[k]=thumbR.r.domElement.toDataURL()}catch{return ''}};
+
+ try{ren=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return}
+ const cv=B3.cv=ren.domElement;cv.className='cv3';cv.setAttribute('role','img');cv.setAttribute('aria-label','Plateau de jeu en 3D');
+ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;scene=new T.Scene;cam=new T.PerspectiveCamera(38,1,.1,200);scene.add(cam);
+ sun=lights(scene);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});sun.shadow.bias=-.002;sun.shadow.normalBias=.03;
+
+ const tex={};
+ function face(t){ // pastille : couleur du thème et icône
+  if(tex[t])return tex[t];const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.fillStyle=t<0?INK:TH[t].c;g.fillRect(0,0,160,160);g.strokeStyle=t<0?'#fff':INK;g.lineWidth=5;g.globalAlpha=.55;g.beginPath();g.arc(80,80,70,0,7);g.stroke();g.globalAlpha=1;
+  g.translate(32,32);g.scale(96/256,96/256);g.fillStyle=t<0?'#fff':INK;document.querySelectorAll('#i-'+(t<0?'arrows-clockwise':TH[t].i)+' path').forEach(p=>g.fill(new Path2D(p.getAttribute('d'))));
+  const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return tex[t]=new T.MeshStandardMaterial({map:x,roughness:.6})}
+ const cheese=(()=>{const s=new T.Shape;s.moveTo(0,0);s.absarc(0,0,.44,-.5,.5);s.lineTo(0,0);const g=new T.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:10});g.translate(-.24,0,-.1);g.rotateX(-Math.PI/2);return g})();
+ // Tracé : une fleur fermée, un camembert à la pointe de chaque pétale
+ function layout(n,k){const L=n*1.07,R=(a,b,t)=>a+(b-a)*(.5+.5*Math.cos(k*t)),N=2400;let ri=Math.min(Math.max(2.5,1.5*k/Math.PI),L/TAU),lo=ri,hi=ri+14;
+  const walk=b=>{let s=0,o=[],px=0,pz=R(ri,b,0);for(let i=0;i<=N;i++){const t=i/N*TAU,r=R(ri,b,t),x=r*Math.sin(t),z=r*Math.cos(t);s+=Math.hypot(x-px,z-pz);px=x;pz=z;o.push([s,x,z,t])}return o};
+  for(let i=0;i<30;i++){const m=(lo+hi)/2;walk(m).at(-1)[0]<L?lo=m:hi=m}
+  const o=walk(lo),tot=o.at(-1)[0],P=[];let j=0;for(let i=0;i<n;i++){while(o[j][0]<i*tot/n)j++;const [,x,z,t]=o[j];P.push({x,z,t,y:.34+.8*(.5+.5*Math.cos(k*t))+(i%(n/k)?0:.16)})}return {P,ri,ro:lo}}
+ function build(v){root&&scene.remove(root);root=new T.Group;scene.add(root);pawns={};hub=null;hubKey='';floats=[];marks=[];const n=v.cells.length,k=v.th.length,seg=n/k;lay=layout(n,k);const {P,ro}=lay;
+  const g=mk(C(ro+1.5,ro+1.7,.5,90),[M('#0b1140'),M('#1b2f9f'),M('#0b1140')],[0,-.25,0]);g.castShadow=false;root.add(g);const rim=mk(O(ro+1.5,.07),'#ffdf3a',[0,0,0],[Math.PI/2,0,0]);rim.geometry=new T.TorusGeometry(ro+1.5,.07,8,120);rim.castShadow=false;root.add(rim);
+  const d=new T.Object3D,by={};P.forEach((p,i)=>i%seg&&(by[v.cells[i]]??=[]).push(i));
+  const coin=C(.47,.5,.2,28),pil=new T.InstancedMesh(C(.2,.3,1,12),M('#3b52d9'),n);P.forEach((p,i)=>{d.position.set(p.x,(p.y-.1)/2,p.z);d.rotation.set(0,0,0);d.scale.set(1,Math.max(.05,p.y-.1),1);d.updateMatrix();pil.setMatrixAt(i,d.matrix)});pil.receiveShadow=true;root.add(pil);d.scale.set(1,1,1);
+  for(const t in by){const m=new T.InstancedMesh(coin,[M(t<0?'#2a3266':TH[t].c),face(+t),M('#ffffff')],by[t].length);by[t].forEach((i,j)=>{const p=P[i];d.position.set(p.x,p.y-.1,p.z);d.rotation.set(0,p.t+Math.PI/2,0);d.updateMatrix();m.setMatrixAt(j,d.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;root.add(m)}
+  for(let i=0;i<n;i+=seg){const p=P[i],t=v.cells[i];root.add(mk(C(.66,.72,.36,36),[M('#ffffff'),face(t),M('#ffffff')],[p.x,p.y-.18,p.z],[0,p.t+Math.PI/2,0]));const f=mk(cheese,TH[t].c,[p.x,p.y+1.75,p.z],[0,0,0],[1.5,1.5,1.5]);f.userData={t,y:p.y+1.75};root.add(f);floats.push(f)}
+  v.pl.forEach(p=>{const g=pawn(p.pw,PCOL(p.c));g.userData={pos:p.pos};pawns[p.id]=g;root.add(g)})}
+ let PCOL=c=>c;B3.colors=f=>PCOL=f;
+ function drawHub(v,c){const k=v.th.join()+c.w.join()+c.id;if(k===hubKey)return;hubKey=k;hub&&root.remove(hub);hub=new T.Group;const n=v.th.length,r=Math.min(lay.ri*.62,4.4);hub.add(mk(C(r+.18,r+.3,.3,60),'#ffffff',[0,.15,0]));
+  v.th.forEach((t,i)=>{const on=c.w.includes(t),s=new T.Shape,a=i/n*TAU,b=(i+1)/n*TAU;s.absarc(0,0,r,a,b);if(n>1)s.lineTo(0,0);const m=mk(new T.ExtrudeGeometry(s,{depth:on?.55:.14,bevelEnabled:false,curveSegments:Math.ceil(40/n)+2}),on?TH[t].c:'#2a3266',[0,.3,0],[-Math.PI/2,0,0]);m.scale.set(.985,.985,1);hub.add(m)});root.add(hub)}
+ const seat=(id,v)=>{const p=v.pl.find(x=>x.id===id),same=v.pl.filter(x=>x.pos===p.pos),c=lay.P[p.pos],n=same.length;if(n<2)return {x:c.x,y:c.y,z:c.z,s:.92,r:c.t};const a=same.indexOf(p)/n*TAU+c.t;return {x:c.x+Math.sin(a)*.3,y:c.y,z:c.z+Math.cos(a)*.3,s:n>3?.5:.64,r:c.t}};
+ const put=(g,s)=>{g.position.set(s.x,s.y,s.z);g.scale.setScalar(s.s);g.rotation.y=s.r};
+ const tween=(ms,f)=>new Promise(r=>{let done=0;const end=()=>{if(!done){done=1;f(1);r()}};tw.push({s:performance.now(),ms,f,end});setTimeout(end,ms+400)});
+ function mark(v,on){marks.forEach(m=>root.remove(m));marks=[];tg=on?v.opt:[];tg.forEach(i=>{const p=lay.P[i],hq=i%(v.cells.length/v.th.length)===0,g=new T.Group;const o=mk(O(hq?.82:.62,.07),M('#ffdf3a',{e:.9}),[0,.02,0],[Math.PI/2,0,0]);const a=mk(K(.24,.42),M('#ffdf3a',{e:.9}),[0,hq?1.05:1,0],[Math.PI,0,0]);o.castShadow=a.castShadow=false;g.add(o,a);g.position.set(p.x,p.y,p.z);g.userData.a=a;g.userData.y=a.position.y;root.add(g);marks.push(g)})}
+ function frame(v,ids,min){const b=new T.Box3;ids.forEach(i=>b.expandByPoint(new T.Vector3(lay.P[i].x,lay.P[i].y,lay.P[i].z)));b.getCenter(want.t);const r=b.getSize(new T.Vector3).length()/2+1.7;fitD(Math.max(min,r));let az=lay.P[ids[0]].t;while(az-view.az>Math.PI)az-=TAU;while(az-view.az<-Math.PI)az+=TAU;want.az=az;want.pol=.86}
+ function fitD(r){want.d=r/(Math.tan(cam.fov*Math.PI/360)*Math.min(reg.w,reg.h*1.12)/(H||1))*1.02;want.r=r}
+ const over=()=>{want.t.set(0,0,0);want.pol=.62;fitD(lay.ro+1.2)};
+ B3.toggle=()=>{wide=!wide;wide?over():V&&frame(V,[cur.pos,...tg],3.1);return wide};
+ B3.sync=(v,rolling,mine)=>{V=v;const k=v.seed+'|'+v.code+v.pl.map(p=>p.id+p.pw).join();if(k!==key){key=k;build(v);view.d=0}cur=v.pl[v.cur];if(!busy)v.pl.forEach(p=>put(pawns[p.id],seat(p.id,v)));drawHub(v,cur);floats.forEach(f=>f.visible=!cur.w.includes(f.userData.t));
+  const go=v.ph==='move'&&!rolling;mark(v,go);cv.style.cursor=go&&mine?'pointer':'grab';const st=v.cur+v.ph+cur.pos+rolling;if(st!==B3.st){B3.st=st;wide=false;resize();frame(v,[cur.pos,...tg],3.1);if(!view.d){Object.assign(view,{az:want.az+.5,pol:.4,d:want.d*2});view.t.copy(want.t)}}};
+ B3.walk=async(id,path,hop)=>{const g=pawns[id];if(!g||!cv.isConnected)return;busy=1;mark(V,false);for(const i of path){const a=g.position.clone(),r=g.rotation.y,b=lay.P[i];let dr=b.t-r;while(dr>Math.PI)dr-=TAU;while(dr<-Math.PI)dr+=TAU;const s=g.scale.x;await tween(calm?1:270,t=>{g.position.set(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+Math.sin(Math.PI*t)*.75,a.z+(b.z-a.z)*t);g.rotation.y=r+dr*t;g.scale.setScalar(s+(.92-s)*t);want.t.lerp(g.position,.12)});hop()}busy=0};
+ // Dé, attaché à la caméra pour rester visible
+ const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],dieM=[3,4,2,5,1,6].map(n=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,128,128);g.strokeStyle='#cfd6ff';g.lineWidth=8;g.strokeRect(0,0,128,128);g.fillStyle=n===1?'#ff5a4e':INK;pips[n].forEach(i=>{g.beginPath();g.arc(30+i%3*34,30+Math.floor(i/3)*34,n===1?17:12,0,7);g.fill()});const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:x,roughness:.4})});
+ die=new T.Mesh(X(1,1,1),dieM);die.visible=false;cam.add(die);const FR={1:[0,0],6:[0,Math.PI],3:[0,-Math.PI/2],4:[0,Math.PI/2],2:[Math.PI/2,0],5:[-Math.PI/2,0]};
+ B3.roll=async n=>{if(!cv.isConnected)return;const q1=new T.Quaternion().setFromEuler(new T.Euler(.32,-.36,.06)).multiply(new T.Quaternion().setFromEuler(new T.Euler(...FR[n],0))),ax=new T.Vector3(Math.random()-.5,1,Math.random()-.5).normalize(),q=new T.Quaternion;die.visible=true;die.scale.setScalar(1);
+  await tween(calm?1:1050,t=>{const e=1-(1-t)**3;q.setFromAxisAngle(ax,(1-e)*15);die.quaternion.copy(q1).premultiply(q);die.position.set((1-e)*-1.6,Math.abs(Math.cos(e*Math.PI*2.5))*(1-e)*2.2+.35,-7)});await tween(calm?300:620,()=>{});tween(260,t=>{die.scale.setScalar(1-t||.001);if(t===1)die.visible=false})};
+ // Doigts et souris
+ const pts=new Map;let moved=0,gap=0;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;gap=0;try{cv.setPointerCapture(e.pointerId)}catch{}});
+ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(pts.size===1){want.az-=dx*.007;want.pol=Math.min(1.35,Math.max(.12,want.pol-dy*.006))}else{const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g}});
+ const zoom=f=>{want.d=Math.min(90,Math.max(5,want.d*f))};cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)},{passive:false});
+ const up=e=>{if(pts.delete(e.pointerId)&&e.type==='pointerup'&&moved<9&&tg.length){const r=cv.getBoundingClientRect();let best=56,hit=-1;tg.forEach(i=>{const p=lay.P[i];[0,.9].forEach(h=>{const q=new T.Vector3(p.x,p.y+h,p.z).project(cam),d=Math.hypot((q.x+1)/2*r.width-(e.clientX-r.left),(1-q.y)/2*r.height-(e.clientY-r.top));if(d<best){best=d;hit=i}})});if(hit>=0)B3.pick?.(hit)}gap=0};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ function resize(){const w=innerWidth,h=innerHeight,b=cv.parentElement?.getBoundingClientRect();if(!b||!b.width)return;let ch=0;if(w!==W||h!==H){W=w;H=h;ren.setPixelRatio(Math.min(devicePixelRatio||1,w*h>7e5?1.5:2));ren.setSize(w,h,false);cam.aspect=w/h;ch=1}
+  const x=b.left+b.width/2,y=b.top+b.height/2;if(ch||Math.abs(b.width-reg.w)+Math.abs(b.height-reg.h)>2){reg.w=b.width;reg.h=b.height;if(want.r)fitD(want.r)}reg.x=W/2-x;reg.y=H/2-y;off??=[reg.x,reg.y]}
+ function loop(now){requestAnimationFrame(loop);tw=tw.filter(t=>{const k=Math.min(1,(now-t.s)/t.ms);if(k>=1){t.end();return false}t.f(Math.max(0,k));return true});if(!cv.isConnected||document.hidden||!lay)return;resize();const dt=Math.min(.1,(now-last)/1000);last=now;const e=calm?1:1-Math.exp(-dt*4.5);view.t.lerp(want.t,e);for(const k of['az','pol','d'])view[k]+=(want[k]-view[k])*e;
+  off[0]+=(reg.x-off[0])*e;off[1]+=(reg.y-off[1])*e;cam.setViewOffset(W,H,off[0],off[1],W,H);cam.position.set(view.t.x+view.d*Math.sin(view.pol)*Math.sin(view.az),view.t.y+view.d*Math.cos(view.pol),view.t.z+view.d*Math.sin(view.pol)*Math.cos(view.az));cam.lookAt(view.t);sun.target.position.copy(view.t);sun.position.set(view.t.x+6,view.t.y+14,view.t.z+7);
+  const s=calm?0:now/1000;floats.forEach((f,i)=>{f.rotation.y=s*.8+i;f.position.y=f.userData.y+Math.sin(s*1.8+i)*.09});marks.forEach(m=>{const a=m.userData.a;a.position.y=m.userData.y+Math.abs(Math.sin(s*4))*.24;m.children[0].scale.setScalar(1+Math.sin(s*5)*.06)});const g=cur&&pawns[cur.id];if(g&&!busy&&!calm)g.position.y=lay.P[cur.pos].y+Math.max(0,Math.sin(s*5))*.1;
+  ren.render(scene,cam)}
+ requestAnimationFrame(loop);B3.ok=true};
+</script>
 
 <script>{
 /* ---------- Réglages ---------- */
 const PAGE='https://claude.ai/artifact/X1dHsQ5X1gf6MQXjHhj6n2';            // lien de la page quand elle est ouverte dans Claude
 const BROKERS=window.BROKERS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']; // relais temps réel quand la page est hébergée ailleurs
-const TH=[['potter','Harry Potter','#f2b33d','magic-wand'],['cinema','Cinéma','#ff7a66','film-slate'],['serie','Séries','#ffa6d0','television-simple'],['contes','Contes et légendes','#bda8ff','book-open-text'],['legendes','Légendes et mythes','#7fe0c3','horse'],['musique','Musique','#ff86b6','music-notes'],['drapeau','Drapeaux','#ffe14d','flag'],['histoire','Histoire','#dcae80','scroll'],['anime','Dessins animés','#ffa14a','cat'],['magasin','Magasins','#a4ea6e','shopping-bag'],['geo','Géographie','#58c8f8','globe-hemisphere-west'],['culture','Culture générale','#f4f4f4','lightbulb'],['science','Sciences','#3fdcae','atom'],['monument','Monuments','#c9d2e3','bank'],['france','France','#94bbff','bread'],['religion','Religions','#e6c9ff','hands-praying'],['guerre','Guerres','#b7c472','sword'],['sport','Sport','#ffb8a6','soccer-ball']].map(a=>({k:a[0],n:a[1],c:a[2],i:a[3]}));
+const TH=[['potter','Harry Potter','#f2b33d','magic-wand'],['cinema','Cinéma','#ff7a66','film-slate'],['serie','Séries','#ffa6d0','television-simple'],['contes','Contes et légendes','#bda8ff','book-open-text'],['legendes','Légendes et mythes','#7fe0c3','horse'],['musique','Musique','#ff86b6','music-notes'],['drapeau','Drapeaux','#ffe14d','flag'],['histoire','Histoire','#dcae80','scroll'],['anime','Dessins animés','#ffa14a','cat'],['magasin','Magasins','#a4ea6e','shopping-bag'],['geo','Géographie','#58c8f8','globe-hemisphere-west'],['culture','Culture générale','#f4f4f4','lightbulb'],['science','Sciences','#3fdcae','atom'],['monument','Monuments','#c9d2e3','bank'],['france','France','#94bbff','bread'],['religion','Religions','#e6c9ff','hands-praying'],['guerre','Guerres','#b7c472','sword'],['sport','Sport','#ffb8a6','soccer-ball'],['animaux','Animaux','#c8e06a','paw-print'],['cuisine','Cuisine','#ff9d8a','fork-knife'],['litterature','Littérature','#e0b8f5','books'],['jeuxvideo','Jeux vidéo','#7cc4ff','game-controller'],['techno','Technologie','#8fe3e8','cpu'],['art','Art','#ffc4dd','palette'],['langue','Langue française','#ffd08a','translate'],['espace','Espace','#a9b4ff','planet'],['corps','Corps humain','#ff9bb0','heartbeat'],['transport','Transports','#a8dcb0','car']].map(a=>({k:a[0],n:a[1],c:a[2],i:a[3]}));
 const PC=['#ffdf3a','#ff7a66','#3fdcae','#ffa6d0','#58c8f8','#a4ea6e','#ffa14a','#cdb8ff','#ffffff'];
-const Q={};{let k;for(const l of document.getElementById('base').textContent.split('\n')){if(l[0]==='#')Q[k=l.slice(1).trim()]=[];else if(l.trim())Q[k].push(l)}}
+const Q={};for(const [id,z] of[['base','e'],['dur','h']]){let k;for(const l of document.getElementById(id).textContent.split('\n')){if(l[0]==='#')k=(Q[l.slice(1).trim()]??={h:[],e:[]})[z];else if(l.trim())k.push(l.trim())}}
+const NT=TH.length,KN={q:'Choix multiple',o:'Classement',a:'Association',n:'Estimation',l:'Réponse libre',m:'Plusieurs réponses'},MORE={o:15,a:20,l:8,m:8};
 
 /* ---------- Outils ---------- */
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -748,7 +1414,7 @@ let net=null;
 async function connect(code,host,h){ // h : {state, act, up, gone}
  if(inClaude){
   const room=await Promise.race([claude.use('room'),wait(20000)]);if(!room)throw Error('salon');
-  const r=await room.join('cq-'+code.toLowerCase()),seen={},who={};
+  const r=await room.join('cq2-'+code.toLowerCase()),seen={},who={};
   const fail=()=>h.up(false);
   const eat=p=>{const d=p.presence;if(p.sameTab||!d)return;
    if(host){if(d.pid){who[p.peer]=d.pid;if(d.act&&seen[d.pid]!==d.act.n){seen[d.pid]=d.act.n;h.act(d.act)}}}
@@ -757,7 +1423,7 @@ async function connect(code,host,h){ // h : {state, act, up, gone}
   r.onConnection(up=>h.up(up),fail);
   return {state:s=>r.presence({st:s}).catch(fail),act:a=>r.presence({pid:a.pid,act:a}).catch(fail),close(){stop();r.leave().catch(()=>{})}}}
  if(!window.mqtt)await script('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js');
- const base='camembert-quiz/1/'+code+'/',seen={};let last=null;
+ const base='camembert-quiz/2/'+code+'/',seen={};let last=null;
  const cs=BROKERS.map(u=>{const c=mqtt.connect(u,{reconnectPeriod:2500,connectTimeout:9000,keepalive:20,...(host?{}:{will:{topic:base+'act/'+me.pid,payload:JSON.stringify({pid:me.pid,t:'bye',n:Date.now()}),qos:1}})});
   c.on('connect',()=>{c.subscribe(host?base+'act/+':base+'state',{qos:1});if(last)c.publish(...last);h.up(true)});
   c.on('close',()=>h.up(cs.some(x=>x.connected)));c.on('error',()=>{});
@@ -768,24 +1434,38 @@ async function connect(code,host,h){ // h : {state, act, up, gone}
 /* ---------- État ---------- */
 let role=null,G=null,V=null,up=false,netErr='',mine=new Set,edit=null,screen='home',err='';
 const me=store.get('me')||{pid:Math.random().toString(36).slice(2,9),name:''};
-const cfg={P:4,N:2,W:6,clock:30,play:true,...store.get('cfg')};
-const used=store.get('used')||{};
-const fit=()=>{cfg.N=Math.min(cfg.N,Math.floor(18/cfg.P));cfg.W=Math.max(1,Math.min(cfg.W,cfg.P*cfg.N))};
+const cfg={P:4,N:2,W:4,clock:45,gap:7,lvl:'hard',play:true,...store.get('cfg2')};
+const used=store.get('used2')||{};
+const fit=()=>{cfg.N=Math.min(cfg.N,Math.floor(NT/cfg.P));cfg.W=Math.max(1,Math.min(cfg.W,cfg.P*cfg.N))};
 
 /* ---------- Maître du jeu (fait autorité) ---------- */
 let tick;
 const uniq=(n,o)=>{n=(String(n||'').trim()||'Joueur').slice(0,14);let m=n,i=2;while(G.pl.some(p=>p!==o&&p.name.toLowerCase()===m.toLowerCase()))m=n.slice(0,12)+' '+i++;return m};
-function addP(id,name,local){const free=PC.map((_,i)=>i).find(i=>!G.pl.some(p=>p.c===i));G.pl.push({id,name:uniq(name),c:free,th:[],w:[],pos:0,on:1,local:local?1:0});if(local){mine.add(id);edit=id}}
-function pub(){G.r=Math.max(Date.now(),G.r+1);const s=JSON.parse(JSON.stringify(G));if(s.q){if(G.ph==='question')delete s.q.ok;s.q.left=G.q.end?Math.max(0,G.q.end-Date.now()):0;delete s.q.end}
+function addP(id,name,local){const free=PC.map((_,i)=>i).find(i=>!G.pl.some(p=>p.c===i)),pw=pick(PAWNS.map((_,i)=>i).filter(i=>!G.pl.some(p=>p.pw===i)));G.pl.push({id,name:uniq(name),c:free,pw,th:[],w:[],pos:0,on:1,local:local?1:0});if(local){mine.add(id);edit=id}}
+function pub(){G.r=Math.max(Date.now(),G.r+1);const s=JSON.parse(JSON.stringify(G));if(s.q){delete s.q.al;if(G.ph==='question'){delete s.q.ok;delete s.q.val}s.q.left=G.q.end?Math.max(0,G.q.end-Date.now()):0;delete s.q.end}
  store.set('host',{G,mine:[...mine],t:Date.now()});net?.state(s);take(s)}
-function board(){const T=G.th.length,seg=Math.max(2,Math.min(6,Math.round(30/T))),cells=[];
- for(let i=0;i<T;i++)for(let k=0;k<seg;k++){if(!k)cells.push(G.th[i]);else if(seg>3&&k===Math.ceil(seg/2))cells.push(-1);else{const no=[G.th[i],G.th[(i+1)%T],cells.at(-1)];const o=G.th.filter(t=>!no.includes(t));cells.push(pick(o.length?o:G.th))}}
- G.seg=seg;G.cells=cells;G.pl.forEach((p,i)=>p.pos=(Math.floor(i*T/G.pl.length)*seg+Math.ceil(seg/2))%cells.length)}
-function ask(t){const k=TH[t].k,all=Q[k];let u=used[k]||[];if(u.length>=all.length)u=u.slice(-5);const free=all.map((_,i)=>i).filter(i=>!u.includes(i)),i=pick(free);used[k]=[...u,i];store.set('used',used);
- let [q,...o]=all[i].split('|'),img='';if(q[0]==='{'){img=q.slice(1,q.indexOf('}'));q=q.slice(q.indexOf('}')+1)}
- const mix=shuf(o);G.q={id:Date.now(),t,q,img,o:mix,ok:mix.indexOf(o[0]),pick:-1,end:G.clock?Date.now()+G.clock*1000+2200:0};G.ph='question';arm()}
-function arm(){clearTimeout(tick);if(G?.ph==='question'&&G.q.end)tick=setTimeout(()=>{if(G?.ph==='question'){judge(-1);pub()}},Math.max(0,G.q.end-Date.now()))}
-function judge(v){clearTimeout(tick);const p=G.pl[G.cur],q=G.q;q.pick=v;q.win=v===q.ok;q.got=0;if(q.win&&p.pos%G.seg===0&&!p.w.includes(q.t)){p.w.push(q.t);q.got=1}G.ph='reveal'}
+const cc={};
+function cellsOf(v){const k=v.seed+'/'+v.gap;if(cc[k])return cc[k];let x=v.seed;const R=()=>{x=x+0x6D2B79F5|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const T=v.th.length,seg=v.gap+2,mid=Math.ceil(seg/2),c=[];for(let i=0;i<T;i++)for(let k=0;k<seg;k++){if(!k)c.push(v.th[i]);else if(k===mid)c.push(-1);else{const last=c.at(-1)<0?c.at(-2):c.at(-1),ok=v.th.filter(t=>t!==last&&(T<3||(t!==v.th[i]&&t!==v.th[(i+1)%T])));c.push(ok.length?ok[Math.floor(R()*ok.length)]:v.th[0])}}return cc[k]=c}
+function board(){const T=G.th.length;G.seg=G.gap+2;G.seed=rnd(1e9);const n=T*G.seg;G.pl.forEach((p,i)=>p.pos=(Math.floor(i*T/G.pl.length)*G.seg+Math.ceil(G.seg/2))%n)}
+const plain=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/^(l'|l’|le |la |les |un |une |des |the )/,'').replace(/[^a-z0-9]/g,'');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const near=(a,b)=>{a=plain(a);b=plain(b);return !!a&&(a===b||(!/\d/.test(b)&&lev(a,b)<=(b.length>8?2:b.length>4?1:0)))};
+function parse(s){let k='q',img='';if(s[1]===':'){k=s[0];s=s.slice(2)}if(s[0]==='{'){img=s.slice(1,s.indexOf('}'));s=s.slice(s.indexOf('}')+1)}const [q,...a]=s.split('|'),z={k,q,img};
+ if(k==='q'){z.o=shuf(a);z.ok=z.o.indexOf(a[0])}
+ if(k==='m'){const m=shuf(a);z.o=m.map(x=>x.slice(1));z.ok=m.flatMap((x,i)=>x[0]==='+'?[i]:[])}
+ if(k==='o'){const it=a.map(x=>x.split('~'));let m;do m=shuf(it);while(m.every((x,i)=>x===it[i]));z.o=m.map(x=>x[0]);z.val=m.map(x=>/^\d$/.test(x[1])?'':x[1]);z.ok=it.map(x=>m.indexOf(x))}
+ if(k==='a'){const it=shuf(a.map(x=>x.split('='))),m=shuf(it.map(x=>x[1]));z.l=it.map(x=>x[0]);z.o=m;z.ok=it.map(x=>m.indexOf(x[1]))}
+ if(k==='n'){[z.ok,z.min,z.max,z.tol]=a.slice(0,4).map(Number);const sp=z.max-z.min;z.min=Math.max(0,Math.round(z.min-Math.random()*sp*.6));z.max=Math.round(z.max+Math.random()*sp*.6);z.u=a[4]||''}
+ if(k==='l'){z.ok=a[0];z.al=a}
+ return z}
+function ask(t){const k=TH[t].k,pool=[...Q[k].h.map((s,i)=>['h'+i,s]),...(G.lvl==='mix'?Q[k].e.map((s,i)=>['e'+i,s]):[])];let u=used[k]||[],free=pool.filter(p=>!u.includes(p[0]));if(!free.length){u=u.slice(-5);free=pool.filter(p=>!u.includes(p[0]))}const [id,s]=pick(free);used[k]=[...u,id];store.set('used2',used);
+ const z=parse(s),dur=G.clock?G.clock+(MORE[z.k]||0):0;G.q={id:Date.now(),t,...z,pick:null,dur,end:dur?Date.now()+dur*1000+2600:0};G.ph='question';arm()}
+const idx=(v,n,len)=>Array.isArray(v)&&(!len||v.length===len)&&v.every(x=>Number.isInteger(x)&&x>=0&&x<n)&&new Set(v).size===v.length;
+const valid=(q,v)=>q.k==='q'?idx([v],4):q.k==='m'?idx(v,q.o.length):q.k==='o'||q.k==='a'?idx(v,4,4):q.k==='n'?Number.isFinite(v):typeof v==='string'&&v.length<80;
+const good=(q,v)=>v!=null&&(q.k==='q'?v===q.ok:q.k==='m'?[...v].sort().join()===[...q.ok].sort().join():q.k==='n'?Math.abs(v-q.ok)<=q.tol:q.k==='l'?q.al.some(a=>near(v,a)):v.join()===q.ok.join());
+function arm(){clearTimeout(tick);if(G?.ph==='question'&&G.q.end)tick=setTimeout(()=>{if(G?.ph==='question'){judge(null);pub()}},Math.max(0,G.q.end-Date.now()))}
+function judge(v){clearTimeout(tick);const p=G.pl[G.cur],q=G.q;q.pick=v;q.win=good(q,v);q.got=0;if(q.win&&p.pos%G.seg===0&&!p.w.includes(q.t)){p.w.push(q.t);q.got=1}G.ph='reveal'}
 const nextP=()=>{for(let i=1;i<=G.pl.length;i++){const j=(G.cur+i)%G.pl.length;if(G.pl[j].on||G.pl[j].local){G.cur=j;return}}G.cur=(G.cur+1)%G.pl.length};
 function act(pid,t,v,name){ // toute action passe ici
  let p=G.pl.find(x=>x.id===pid);const boss=pid==='host';
@@ -793,10 +1473,11 @@ function act(pid,t,v,name){ // toute action passe ici
   if(old){old.id=pid;p=old}else if(G.ph==='lobby'&&G.pl.length<G.max&&!G.kick.includes(pid)){addP(pid,name);p=G.pl.at(-1)}else return pub()}
  if(p)p.on=1;const cur=G.pl[G.cur],my=boss||(p&&p===cur);
  if(t==='themes'&&p&&G.ph==='lobby'&&Array.isArray(v)){const taken=G.pl.filter(x=>x!==p).flatMap(x=>x.th);p.th=[...new Set(v)].filter(x=>TH[x]&&!taken.includes(x)).slice(0,G.n)}
+ else if(t==='pawn'&&p&&G.ph==='lobby'&&PAWNS[v]&&!G.pl.some(x=>x!==p&&x.pw===v))p.pw=v;
  else if(t==='start'&&boss&&G.ph==='lobby'){const L=G.pl.filter(x=>x.th.length);if(!L.length||L.length<G.pl.length)return;G.th=shuf(G.pl.flatMap(x=>x.th));G.need=Math.min(G.goal,G.th.length);G.pl=shuf(G.pl);board();G.cur=0;G.ph='roll';G.die=0}
- else if(t==='roll'&&my&&G.ph==='roll'){G.die=1+rnd(6);const n=G.cells.length;G.opt=[...new Set([mod(cur.pos+G.die,n),mod(cur.pos-G.die,n)])];G.ph='move'}
- else if(t==='move'&&my&&G.ph==='move'&&G.opt.includes(v)){G.dir=G.opt[0]===v?1:-1;cur.pos=v;const c=G.cells[v];if(c<0){G.ph='roll'}else ask(c)}
- else if(t==='answer'&&my&&G.ph==='question'&&v>=0&&v<4)judge(v);
+ else if(t==='roll'&&my&&G.ph==='roll'){G.die=1+rnd(6);const n=G.th.length*G.seg;G.opt=[...new Set([mod(cur.pos+G.die,n),mod(cur.pos-G.die,n)])];G.ph='move'}
+ else if(t==='move'&&my&&G.ph==='move'&&G.opt.includes(v)){G.dir=G.opt[0]===v?1:-1;cur.pos=v;const c=cellsOf(G)[v];if(c<0){G.ph='roll'}else ask(c)}
+ else if(t==='answer'&&my&&G.ph==='question'&&valid(G.q,v))judge(v);
  else if(t==='next'&&my&&G.ph==='reveal'){if(cur.w.length>=G.need){G.ph='end'}else{if(!G.q.win)nextP();G.ph='roll'}G.q=null}
  else if(t==='skip'&&boss&&['roll','move','question','reveal'].includes(G.ph)){clearTimeout(tick);if(G.ph==='reveal'&&cur.w.length>=G.need)G.ph='end';else{nextP();G.ph='roll'}G.q=null}
  else if(t==='kick'&&boss&&G.ph==='lobby'){G.pl=G.pl.filter(x=>x.id!==v);G.kick.push(v);mine.delete(v);if(edit===v)edit=[...mine][0]||null}
@@ -804,53 +1485,47 @@ function act(pid,t,v,name){ // toute action passe ici
  pub()}
 const handlers=()=>({up(v){up=v;if(v)netErr='';paintNet()},state:onState,act(a){if(role==='host'&&G&&a&&typeof a.pid==='string'&&a.pid!=='host'&&!G.pl.some(p=>p.id===a.pid&&p.local))act(a.pid,a.t,a.v,a.name)},gone(id){const p=G?.pl.find(x=>x.id===id&&!x.local);if(p){p.on=0;pub()}}});
 async function link(code,host){net?.close();net=null;up=false;netErr='';try{const n=await connect(code,host,handlers());if(!role||(G||{code}).code!==code)return n.close();net=n;host?pub():say('hello')}catch(e){netErr=1;render()}}
-function create(){fit();store.set('cfg',cfg);role='host';mine=new Set;V=null;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
- G={v:1,r:0,code:Array.from({length:5},()=>pick([...A])).join(''),ph:'lobby',max:cfg.P,n:cfg.N,goal:cfg.W,clock:cfg.clock,pl:[],kick:[],cur:0,die:0,q:null};
+function create(){fit();store.set('cfg2',cfg);role='host';mine=new Set;V=null;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+ G={v:2,r:0,code:Array.from({length:5},()=>pick([...A])).join(''),ph:'lobby',max:cfg.P,n:cfg.N,goal:cfg.W,clock:cfg.clock,gap:cfg.gap,lvl:cfg.lvl,pl:[],kick:[],cur:0,die:0,q:null};
  if(cfg.play)addP(me.pid,me.name,1);screen='play';pub();link(G.code,true);awake()}
 function resume(){const h=store.get('host');G=h.G;mine=new Set(h.mine);edit=[...mine][0]||null;role='host';screen='play';V=null;pub();arm();link(G.code,true);awake()}
 function join(code){role='client';G=null;V=null;mine=new Set([me.pid]);edit=me.pid;screen='wait';store.set('join',{code,t:Date.now()});joinCode=code;link(code,false);render();awake()}
 function quit(){clearTimeout(tick);net?.close();net=null;if(role)store.set(role==='host'?'host':'join',null);role=G=V=null;mine.clear();screen='home';err='';confetti(0);render()}
 let joinCode='';
 const say=(t,v,pid=me.pid)=>net?.act({pid,name:me.name,t,v,n:Date.now()});
-function go(t,v){if(role==='host')act(t==='themes'?edit:mine.has(V.pl[V.cur]?.id)&&!['skip','start','kick','again'].includes(t)?V.pl[V.cur].id:'host',t,v);else say(t,v)}
+function go(t,v){if(role==='host')act(t==='themes'||t==='pawn'?edit:mine.has(V.pl[V.cur]?.id)&&!['skip','start','kick','again'].includes(t)?V.pl[V.cur].id:'host',t,v);else say(t,v)}
 const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(role&&!document.hidden)awake()});
 
 /* ---------- Réception et animations ---------- */
 let queue=[],busy=false,showPos=null,rolling=false,t0=0;
 function onState(s){if(role!=='client'||!s||!Array.isArray(s.pl)||(V&&s.r<=V.r&&!queue.length)||(queue.length&&s.r<=queue.at(-1).r))return;screen='play';take(s)}
-async function take(s){queue.push(s);if(busy)return;busy=true;while(queue.length){const n=queue.shift(),o=V;V=n;if(n.q&&n.q.id!==o?.q?.id)t0=Date.now()+n.q.left;
+async function take(s){queue.push(s);if(busy)return;busy=true;while(queue.length){const n=queue.shift(),o=V;if(n.th&&n.ph!=='lobby')n.cells=cellsOf(n);V=n;if(n.q&&n.q.id!==o?.q?.id)t0=Date.now()+n.q.left;
   if(o&&!calm&&!document.hidden){
-   if(o.ph==='roll'&&n.ph==='move'){S.die();rolling=true;render();await wait(820);rolling=false}
+   if(o.ph==='roll'&&n.ph==='move'){S.die();rolling=true;render();if(B3.ok)await B3.roll(n.die);else await wait(820);rolling=false}
    const a=o.pl[o.cur],b=a&&n.pl.find(p=>p.id===a.id);
-   if(o.ph==='move'&&b&&b.pos!==a.pos){let x=a.pos;const e=document.getElementById('pw-'+a.c);for(let i=0;i<6&&x!==b.pos;i++){x=mod(x+n.dir,n.cells.length);S.hop();if(e)e.style.transform=seat(n,x,0);await wait(180)}await wait(220)}}
+   if(o.ph==='move'&&b&&b.pos!==a.pos){const path=[];for(let x=a.pos,i=0;i<6&&x!==b.pos;i++)path.push(x=mod(x+n.dir,n.cells.length));if(B3.ok)await B3.walk(a.id,path,S.hop);await wait(220)}}
   if(o?.ph!=='reveal'&&n.ph==='reveal'){n.q.got?S.wedge():n.q.win?S.ok():S.no();if(n.q.got)confetti(50)}
   if(n.ph==='end'&&o?.ph!=='end'){S.wedge();confetti(170)}
   if(n.ph==='roll'&&mine.has(n.pl[n.cur].id)&&(o?.ph!=='roll'||o.cur!==n.cur)){S.turn();try{navigator.vibrate?.(60)}catch{}}
   render()}busy=false}
-setInterval(()=>{const c=$('.clk');if(!c||!V?.q)return;const s=Math.min(V.clock,Math.max(0,Math.ceil((t0-Date.now())/1000)));c.textContent=s;c.classList.toggle('hot',s<=5)},250);
+setInterval(()=>{const c=$('.clk');if(!c||!V?.q)return;const s=Math.min(V.q.dur,Math.max(0,Math.ceil((t0-Date.now())/1000)));c.textContent=s;c.classList.toggle('hot',s<=5)},250);
 
 /* ---------- Écrans ---------- */
-function seat(v,pos,k){const a=(pos+.5)/v.cells.length*TAU,r=pos%v.seg?164-k*17:158-k*17;return `translate(${200+r*Math.sin(a)}px,${200-r*Math.cos(a)}px)`}
-function drawBoard(v){const n=v.cells.length,c=v.pl[v.cur],can=v.ph==='move'&&!rolling&&mine.has(c.id);let s='';
- v.cells.forEach((t,i)=>{const a=i/n*TAU,b=(i+1)/n*TAU,m=(a+b)/2,hq=i%v.seg===0,z=hq?28:Math.min(26,560/n+6),R=hq?181:178,on=v.ph==='move'&&!rolling&&v.opt.includes(i);
-  s+=`<g class="${on&&can?'tgt':v.ph==='move'&&!rolling&&!on?'dim':''}" ${on&&can?`data-a="move" data-v="${i}"`:''}><path class="cell" d="${sector(hq?122:140,hq?206:196,a,b)}" fill="${t<0?'#10163a':TH[t].c}"/><use href="#i-${t<0?'arrows-clockwise':TH[t].i}" width="${z}" height="${z}" x="${200+R*Math.sin(m)-z/2}" y="${200-R*Math.cos(m)-z/2}" fill="${t<0?'#fff':'#10163a'}"/>`+(hq?`<path d="M0 -8L8 6A14 14 0 0 1 -8 6Z" transform="translate(${200+134*Math.sin(m)} ${200-134*Math.cos(m)}) rotate(${m/TAU*360})" fill="#fff" stroke="#10163a" stroke-width="2"/>`:'')+'</g>'});
- const at={};v.pl.map((p,i)=>[p,i]).sort((x,y)=>(y[1]===v.cur)-(x[1]===v.cur)).map(([p])=>{const k=at[p.pos]=(at[p.pos]??-1)+1;return [p,k]}).reverse().forEach(([p,k])=>{s+=`<g class="pawn" id="pw-${p.c}" style="transform:${seat(v,p.pos,k)}"><circle r="12.5" fill="#10163a" stroke="#fff" stroke-width="${p===c?4:2}"/><circle r="10" fill="${PC[p.c]}"/><text y="4.6">${esc([...p.name][0].toUpperCase())}</text></g>`});
- const d=rolling?1+rnd(6):v.die,dots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][d]||[4];
- const die=`<g class="die ${rolling?'roll':''}" ${v.ph==='roll'&&mine.has(c.id)?'data-a="roll" style="cursor:pointer"':''}><rect x="170" y="170" width="60" height="60" rx="15" fill="#fff" stroke="#10163a" stroke-width="5"/>${dots.map(i=>`<circle cx="${184+i%3*16}" cy="${184+Math.floor(i/3)*16}" r="5.4" fill="#10163a"/>`).join('')}</g>`;
- return `<svg class="board" viewBox="-8 -8 416 416" role="img" aria-label="Plateau de jeu"><circle cx="200" cy="200" r="203" fill="#10163a"/>${s.replace(/<g class="pawn"/,'<circle cx="200" cy="200" r="118" fill="#1730b8"/>'+'<g transform="translate(200 200) scale(.52) translate(-200 -200)">'+pie(v.th,c.w,1)+'</g>'+die+'<g class="pawn"')}</svg>`}
 const top=()=>`<div class="top"><b>Camembert quiz</b><span></span><span class="net" hidden></span><button data-a="mute" aria-label="${mute?'Activer le son':'Couper le son'}">${ic(mute?'speaker-slash':'speaker-high')}</button>${role?`<button data-a="ask-quit" aria-label="Quitter la partie">✕</button>`:''}</div>`;
-const av=p=>`<span class="av ${p.on?'':'off'}" style="--c:${PC[p.c]}">${esc([...p.name][0].toUpperCase())}</span>`;
+const face=p=>{const u=B3.ok&&B3.thumb(p.pw,PC[p.c]);return u?`<img src="${u}" alt="" width="60" height="60">`:''};
+const av=p=>`<span class="av ${p.on?'':'off'}" style="--c:${PC[p.c]}">${face(p)||esc([...p.name][0].toUpperCase())}</span>`;
 const step=(k,l,h,a,b)=>`<div class="row"><div><h3 id="l-${k}">${l}</h3><p class="mut">${h}</p></div><div class="step" role="group" aria-labelledby="l-${k}"><button id="m-${k}" data-a="cfg" data-k="${k}" data-v="-1" aria-label="Moins" ${cfg[k]<=a?'disabled':''}>−</button><output>${cfg[k]}</output><button id="p-${k}" data-a="cfg" data-k="${k}" data-v="1" aria-label="Plus" ${cfg[k]>=b?'disabled':''}>+</button></div></div>`;
 const nameF=`<label for="nm"><h3>Ton prénom</h3></label><input type="text" id="nm" maxlength="14" autocomplete="off" placeholder="14 lettres au plus">`;
 const X={
-home(){const h=store.get('host'),j=store.get('join'),fresh=x=>x&&Date.now()-x.t<864e5/2;return `<main class="home"><h1>Camembert quiz</h1><svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="Les 18 thèmes du quiz">${pie(TH.map((_,i)=>i),0,1)}</svg>
+home(){let h=store.get('host');if(h?.G?.v!==2)h=null;const j=store.get('join'),fresh=x=>x&&Date.now()-x.t<864e5/2;return `<main class="home"><h1>Camembert quiz</h1><svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="Les 28 thèmes du quiz">${pie(TH.map((_,i)=>i),0,1)}</svg>
  <div class="acts">${err?`<p class="err">${esc(err)}</p>`:''}${fresh(h)?`<button class="btn" data-a="resume">Reprendre la partie ${esc(h.G.code)}</button>`:''}<button class="btn go" data-a="setup">Créer une partie</button><form class="join" id="jf"><input type="text" id="cd" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code de la partie" aria-label="Code de la partie" value="${fresh(j)?esc(j.code):''}"><button class="btn">Rejoindre</button></form></div>
- <details><summary>Règles du jeu</summary><ol><li>Chaque joueur choisit ses thèmes : ils forment le plateau.</li><li>À ton tour, lance le dé puis choisis ton sens.</li><li>Bonne réponse : tu rejoues. Mauvaise réponse : au suivant.</li><li>Une bonne réponse sur une grande case marquée d'une part rapporte le camembert du thème.</li><li>La case fléchée fait relancer le dé.</li><li>Le premier qui réunit le nombre de camemberts demandé gagne.</li></ol></details></main>`},
+ <details><summary>Règles du jeu</summary><ol><li>Chaque joueur choisit ses thèmes : ils forment le plateau.</li><li>À ton tour, lance le dé puis choisis ta case, en touchant le plateau ou les boutons.</li><li>Bonne réponse : tu rejoues. Mauvaise réponse : au suivant.</li><li>Une bonne réponse sur une grande case, sous une part qui flotte, rapporte le camembert du thème.</li><li>La case fléchée fait relancer le dé.</li><li>Il y a six types de questions : choix multiple, plusieurs réponses, classement, association, estimation et réponse libre.</li><li>Le premier qui réunit le nombre de camemberts demandé gagne.</li></ol></details></main>`},
 name(){return `<main><div class="narrow panel"><h2>Rejoindre la partie ${esc(joinCode)}</h2><form id="nf" style="display:grid;gap:14px">${nameF}<button class="btn go">Rejoindre</button></form></div></main>`},
 setup(){fit();return `<main><div class="narrow panel"><h2>Nouvelle partie</h2>${nameF}<label class="chk"><input type="checkbox" id="pl" ${cfg.play?'checked':''}>Je joue sur cet appareil</label>
- ${step('P','Joueurs','De 2 à 9',2,9)}${step('N','Thèmes par joueur',`${cfg.P*cfg.N} thèmes sur le plateau`,1,Math.floor(18/cfg.P))}${step('W','Camemberts pour gagner',`${cfg.P*cfg.N} au maximum`,1,cfg.P*cfg.N)}
- <div class="row"><h3>Temps pour répondre</h3><div class="seg">${[[0,'Sans'],[20,'20 s'],[30,'30 s'],[45,'45 s']].map(([v,l])=>`<button id="ck${v}" data-a="clock" data-v="${v}" aria-pressed="${cfg.clock===v}">${l}</button>`).join('')}</div></div>
+ ${step('P','Joueurs','De 2 à 9',2,9)}${step('N','Thèmes par joueur',`${cfg.P*cfg.N} thèmes sur le plateau`,1,Math.floor(NT/cfg.P))}${step('W','Camemberts pour gagner',`${cfg.P*cfg.N} au maximum`,1,cfg.P*cfg.N)}${step('gap','Cases entre camemberts','Questions, 7 au minimum',7,12)}
+ <div class="row"><h3>Temps pour répondre</h3><div class="seg">${[[0,'Sans'],[30,'30 s'],[45,'45 s'],[60,'60 s']].map(([v,l])=>`<button id="ck${v}" data-a="clock" data-v="${v}" aria-pressed="${cfg.clock===v}">${l}</button>`).join('')}</div></div>
+ <div class="row"><h3>Niveau</h3><div class="seg">${[['hard','Difficile'],['mix','Mélangé']].map(([v,l])=>`<button id="lv${v}" data-a="lvl" data-v="${v}" aria-pressed="${cfg.lvl===v}">${l}</button>`).join('')}</div></div>
  <button class="btn go" data-a="create">Créer la partie</button><button class="lnk" data-a="home">Retour</button></div></main>`},
 wait(){return `<main><div class="narrow panel"><h2>Connexion à la partie ${esc(joinCode)}</h2><p>${netErr?'Impossible de se connecter depuis cette page. '+(inClaude?'Connecte-toi à Claude avec un compte invité sur cette page, puis réessaie.':'Vérifie ta connexion Internet.'):'Si rien ne se passe, vérifie le code et que l’écran du maître est allumé.'}</p>${netErr?'<button class="btn go" data-a="retry">Réessayer</button>':''}<button class="btn" data-a="quit">Retour à l’accueil</button></div></main>`},
 play(){if(!V)return X.wait();const v=V,host=role==='host',inIt=v.pl.some(p=>mine.has(p.id));if(v.ph==='closed')return `<main><div class="narrow panel"><h2>La partie est terminée</h2><p>Le maître du jeu a fermé la partie.</p><button class="btn go" data-a="quit">Retour à l’accueil</button></div></main>`;
@@ -859,25 +1534,37 @@ play(){if(!V)return X.wait();const v=V,host=role==='host',inIt=v.pl.some(p=>mine
 lobby(v,host){const e=v.pl.find(p=>p.id===edit),free=v.max-v.pl.length,todo=v.pl.filter(p=>!p.th.length).length,part=v.pl.filter(p=>p.th.length<v.n).length;
  return `<main class="lobby"><div class="panel">${host?`<div class="inv"><div class="qr">${qr(v.code)}</div><div><h3>Rejoindre la partie</h3><p class="code">${v.code}</p><p class="mut">Scanne le QR code, ou ouvre la page et tape ce code.</p></div></div>${netErr?`<p class="err">Les autres écrans ne peuvent pas se connecter ici. Ajoute les joueurs sur cet appareil.</p>`:''}`:`<h2>Partie ${esc(v.code)}</h2>`}
  <h3>${v.pl.length} joueur${v.pl.length>1?'s':''} sur ${v.max}</h3><ul class="who">${v.pl.map(p=>`<li>${av(p)}<strong>${esc(p.name)}</strong><span class="t">${p.th.map(t=>`<span class="dot" style="--c:${TH[t].c}" title="${TH[t].n}">${ic(TH[t].i)}</span>`).join('')||'<span class="mut">choisit…</span>'}</span>${host&&p.id!==me.pid?`<button class="x" data-a="kick" data-v="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">✕</button>`:''}</li>`).join('')}</ul>
- ${host&&free>0?'<button class="btn" data-a="local">Ajouter un joueur sur cet appareil</button>':''}<p class="mut">${v.n} thème${v.n>1?'s':''} par joueur, ${v.goal} camembert${v.goal>1?'s':''} pour gagner, ${v.clock?v.clock+' secondes par question':'sans chrono'}.</p></div>
- <div style="display:grid;gap:14px">${e?`<div class="panel"><h2>Choisis tes thèmes</h2>${mine.size>1?`<div class="tabs">${v.pl.filter(p=>mine.has(p.id)).map(p=>`<button data-a="edit" data-v="${esc(p.id)}" aria-pressed="${p.id===edit}">${esc(p.name)}</button>`).join('')}</div>`:''}<p>${e.th.length} sur ${v.n} choisi${v.n>1?'s':''}</p><div class="themes">${TH.map((t,i)=>{const o=v.pl.find(p=>p!==e&&p.th.includes(i)),on=e.th.includes(i);return `<button id="th${i}" data-a="th" data-v="${i}" style="--c:${t.c}" aria-pressed="${on}" ${o||(!on&&e.th.length>=v.n&&v.n>1)?o?'disabled':'':''}>${ic(t.i)}${o?esc('Pris par '+o.name):t.n}</button>`}).join('')}</div></div>`:''}
+ ${host&&free>0?'<button class="btn" data-a="local">Ajouter un joueur sur cet appareil</button>':''}<p class="mut">${v.n} thème${v.n>1?'s':''} par joueur, ${v.goal} camembert${v.goal>1?'s':''} pour gagner, ${v.clock?v.clock+' secondes par question':'sans chrono'}, ${v.gap} cases questions entre deux camemberts, niveau ${v.lvl==='mix'?'mélangé':'difficile'}.</p></div>
+ <div style="display:grid;gap:14px">${e?`<div class="panel">${mine.size>1?`<div class="tabs">${v.pl.filter(p=>mine.has(p.id)).map(p=>`<button data-a="edit" data-v="${esc(p.id)}" aria-pressed="${p.id===edit}">${esc(p.name)}</button>`).join('')}</div>`:''}<h2>Choisis ton pion</h2><div class="pawns">${PAWNS.map((n,i)=>{const o=v.pl.some(p=>p!==e&&p.pw===i),u=B3.ok&&B3.thumb(i,PC[e.c]);return `<button id="pw${i}" data-a="pawn" data-v="${i}" aria-pressed="${e.pw===i}" ${o?'disabled':''}>${u?`<img src="${u}" alt="">`:'<i></i>'}${n}</button>`}).join('')}</div><h2>Choisis tes thèmes</h2><p>${e.th.length} sur ${v.n} choisi${v.n>1?'s':''}</p><div class="themes">${TH.map((t,i)=>{const o=v.pl.find(p=>p!==e&&p.th.includes(i)),on=e.th.includes(i);return `<button id="th${i}" data-a="th" data-v="${i}" style="--c:${t.c}" aria-pressed="${on}" ${o||(!on&&e.th.length>=v.n&&v.n>1)?o?'disabled':'':''}>${ic(t.i)}${o?esc('Pris par '+o.name):t.n}</button>`}).join('')}</div></div>`:''}
  <div class="bar">${host?`<button class="btn go" data-a="start" ${!v.pl.length||todo?'disabled':''}>${!v.pl.length?'En attente de joueurs':todo?`${todo} joueur${todo>1?'s':''} sans thème`:part?'Lancer sans attendre tous les thèmes':free?`Lancer à ${v.pl.length}`:'Lancer la partie'}</button>`:`<p class="err" style="text-align:center">${e&&e.th.length<v.n?'Choisis tes thèmes':'Tout est prêt, le maître va lancer la partie'}</p>`}</div></div></main>`},
 game(v,host){const c=v.pl[v.cur],my=mine.has(c.id),nm=esc(c.name);
- const score=`<div class="score">${v.pl.map(p=>`<div class="pl ${p===c?'on':''} ${p.on||p.local?'':'off'}"><svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span><em>${esc(p.name)}</em>${p.w.length} / ${v.need}</span></div>`).join('')}</div>`;
+ const score=`<div class="score">${v.pl.map(p=>`<div class="pl ${p===c?'on':''} ${p.on||p.local?'':'off'}">${face(p)}<svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span><em>${esc(p.name)}</em>${p.w.length} / ${v.need}</span></div>`).join('')}</div>`;
  const skip=host&&!my?`<button class="lnk" data-a="skip">Passer le tour de ${nm}</button>`:'';
  if(v.q){const q=v.q,t=TH[q.t],rv=v.ph==='reveal',hq=c.pos%v.seg===0&&(rv?q.got:!c.w.includes(q.t)),won=c.w.length>=v.need;
-  return `<main class="game" style="grid-template-columns:minmax(0,1fr)">${score}<section class="card" style="--c:${t.c}${qid===q.id?';animation:none':''}"><header>${ic(t.i)}<span>${t.n}<small>${my?'À toi, '+nm:nm+' répond'}${hq?' pour un camembert':''}</small></span>${!rv&&v.clock?`<b class="clk"></b>`:''}</header><div class="panel">${q.img?flag(q.img):''}<h2>${esc(q.q)}</h2><div class="ans">${q.o.map((o,i)=>`<button id="an${i}" data-a="answer" data-v="${i}" ${rv||!my?'disabled':''} class="${rv?i===q.ok?'good':i===q.pick?'bad':'rest':''}"><i>${'ABCD'[i]}</i>${esc(o)}</button>`).join('')}</div>
-  ${rv?`<p class="res">${q.win?q.got?`Bravo ! Camembert « ${t.n} » gagné.`:'Bonne réponse !':q.pick<0?'Temps écoulé.':'Raté.'} ${won?'':q.win?`${nm} rejoue.`:''}</p>${my||host?`<button class="btn go" id="nx" data-a="next">${won?'Voir le classement':q.win?'Rejouer':'Joueur suivant'}</button>`:''}`:skip}</div></section></main>`}
+  return `<main class="quiz">${score}<section class="card" style="--c:${t.c}${qid===q.id?';animation:none':''}"><header>${ic(t.i)}<span>${t.n}, ${KN[q.k].toLowerCase()}<small>${my?'À toi, '+nm:nm+' répond'}${hq?' pour un camembert':''}</small></span>${!rv&&v.clock?`<b class="clk"></b>`:''}</header><div class="panel">${q.img?flag(q.img):''}<h2>${esc(q.q)}</h2>${ansUI(q,my,rv)}
+  ${rv?`<p class="res">${q.win?q.got?`Bravo ! Camembert « ${t.n} » gagné.`:'Bonne réponse !':q.pick==null?'Temps écoulé.':'Raté.'} ${won?'':q.win?`${nm} rejoue.`:''}</p>${my||host?`<button class="btn go" id="nx" data-a="next">${won?'Voir le classement':q.win?'Rejouer':'Joueur suivant'}</button>`:''}`:skip}</div></section></main>`}
  let ctl;if(rolling)ctl=`<h2>Le dé roule…</h2>`;
  else if(v.ph==='roll')ctl=(my?`<h2>À toi, ${nm}</h2><button class="btn go" id="rl" data-a="roll">Lancer le dé</button>`:`<h2>Au tour de ${nm}</h2>`)+skip;
- else ctl=`<h2>${my?`${v.die} ! Où vas-tu ?`:`${nm} a fait ${v.die}`}</h2>${my?`<div class="dirs">${[...v.opt].reverse().map(i=>{const t=v.cells[i],b=i%v.seg===0;return `<button class="btn" id="mv${i}" data-a="move" data-v="${i}" style="--c:${t<0?'#fff':TH[t].c}">${ic(t<0?'arrows-clockwise':TH[t].i)}${t<0?'Relancer le dé':TH[t].n}<small>${b&&!c.w.includes(t)?'Camembert en jeu':i===v.opt[0]?'Sens horaire':'Sens inverse'}</small></button>`}).join('')}</div>`:''}${skip}`;
- return `<main class="game">${score}${drawBoard(v)}<div class="ctl">${ctl}</div></main>`},
-end(v,host){const r=[...v.pl].sort((a,b)=>b.w.length-a.w.length);return `<main><div class="narrow panel"><h2>${esc(r[0].name)} remporte la partie !</h2><ol class="rank">${r.map(p=>`<li><svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span>${esc(p.name)}</span><b>${p.w.length} / ${v.need}</b></li>`).join('')}</ol>${host?'<button class="btn go" data-a="again">Rejouer avec les mêmes joueurs</button>':'<p class="mut">Le maître du jeu peut relancer une partie.</p>'}<button class="btn" data-a="quit">Quitter</button></div></main>`}};
-let qid=0,lastKey='';
+ else ctl=`<h2>${my?`${v.die} ! Où vas-tu ?`:`${nm} a fait ${v.die}`}</h2>${my?`<div class="dirs">${[...v.opt].reverse().map(i=>{const t=v.cells[i],b=i%v.seg===0;return `<button class="btn" id="mv${i}" data-a="move" data-v="${i}" style="--c:${t<0?'#fff':TH[t].c}">${ic(t<0?'arrows-clockwise':TH[t].i)}${t<0?'Relancer le dé':TH[t].n}<small>${b&&!c.w.includes(t)?'Camembert en jeu':i===v.opt[0]?'Vers la droite':'Vers la gauche'}</small></button>`}).join('')}</div>`:''}${skip}`;
+ return `<main class="game">${score}<div class="board3" id="b3">${B3.ok?`<button data-a="cam">Vue d'ensemble</button>`:b3dead?`<svg viewBox="0 0 400 400" role="img" aria-label="Camemberts de ${nm}">${pie(v.th,c.w,1)}</svg>`:'<div class="wait3">Chargement du plateau…</div>'}</div><div class="ctl">${ctl}</div></main>`},
+end(v,host){const r=[...v.pl].sort((a,b)=>b.w.length-a.w.length);return `<main><div class="narrow panel"><h2>${esc(r[0].name)} remporte la partie !</h2><ol class="rank">${r.map(p=>`<li>${face(p)}<svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span>${esc(p.name)}</span><b>${p.w.length} / ${v.need}</b></li>`).join('')}</ol>${host?'<button class="btn go" data-a="again">Rejouer avec les mêmes joueurs</button>':'<p class="mut">Le maître du jeu peut relancer une partie.</p>'}<button class="btn" data-a="quit">Quitter</button></div></main>`}};
+let qid=0,lastKey='',b3dead=false,D={id:0,v:null,at:0};
+function ansUI(q,my,rv){if(D.id!==q.id)D={id:q.id,v:q.k==='n'?q.min:q.k==='a'?[null,null,null,null]:[],at:0};const d=my?D.v:[],dis=rv||!my?'disabled':'',send=(ok,l='Valider')=>my&&!rv?`<button class="btn go" id="vld" data-a="valid" ${ok?'':'disabled'}>${l}</button>`:'';
+ if(q.k==='q')return `<div class="ans">${q.o.map((o,i)=>`<button id="an${i}" data-a="answer" data-v="${i}" ${dis} class="${rv?i===q.ok?'good':i===q.pick?'bad':'rest':''}"><i>${'ABCD'[i]}</i>${esc(o)}</button>`).join('')}</div>`;
+ if(q.k==='m'){const p=q.pick||[];return `<p class="mut">Coche toutes les bonnes réponses, et rien d'autre.</p><div class="ans">${q.o.map((o,i)=>{const on=(rv?p:d).includes(i);return `<button id="an${i}" data-a="multi" data-v="${i}" ${dis} aria-pressed="${on}" class="${rv?q.ok.includes(i)?'good':on?'bad':'rest':on?'on':''}"><i>${on?'✓':''}</i>${esc(o)}</button>`}).join('')}</div>${send(d.length)}`}
+ if(q.k==='o'){if(rv)return `<div class="ans" style="grid-template-columns:minmax(0,1fr)">${q.ok.map((x,i)=>`<button disabled class="${q.pick?.[i]===x?'good':'bad'}"><i>${i+1}</i><span>${esc(q.o[x])}${q.val[x]?` <small>(${esc(q.val[x])})</small>`:''}</span></button>`).join('')}</div>`;
+  return `<p class="mut">Touche les réponses dans l'ordre. Touche à nouveau pour annuler.</p><div class="ans">${q.o.map((o,i)=>{const n=d.indexOf(i);return `<button id="an${i}" data-a="order" data-v="${i}" ${dis} class="${n>=0?'on':''}"><i>${n>=0?n+1:''}</i>${esc(o)}</button>`}).join('')}</div>${send(d.length===4)}`}
+ if(q.k==='a'){if(rv)return `<div class="pairs">${q.l.map((l,i)=>`<div class="${q.pick?.[i]===q.ok[i]?'good':'bad'}"><span>${esc(l)}</span><span>${esc(q.o[q.ok[i]])}</span></div>`).join('')}</div>`;
+  return `<p class="mut">Choisis une ligne, puis la réponse qui lui correspond.</p><div class="pairs">${q.l.map((l,i)=>`<button id="pa${i}" data-a="line" data-v="${i}" ${dis} class="${my&&D.at===i?'act':''} ${my&&d[i]!=null?'set':''}"><span>${esc(l)}</span><span>${my&&d[i]!=null?esc(q.o[d[i]]):'?'}</span></button>`).join('')}</div><div class="chips">${q.o.map((o,i)=>`<button id="ch${i}" data-a="chip" data-v="${i}" ${dis||(d.includes(i)?'disabled':'')}>${esc(o)}</button>`).join('')}</div>${send(d.length&&d.every(x=>x!=null))}`}
+ const u=q.u?' '+esc(q.u):'';
+ if(q.k==='n'){if(rv)return `<p class="big">${q.ok}${u}<small>${q.pick==null?'':`Réponse donnée : ${q.pick}${u}. `}${q.tol?`Accepté à ${q.tol} près.`:'Il fallait la valeur exacte.'}</small></p>`;
+  return my?`<div class="est"><output id="eo">${d}${u}</output><div><button data-a="est" data-v="-1" id="e0" aria-label="Moins">−</button><input type="range" id="er" min="${q.min}" max="${q.max}" value="${d}" aria-label="Ta réponse"><button data-a="est" data-v="1" id="e1" aria-label="Plus">+</button></div><p class="mut">${q.tol?`Accepté à ${q.tol} près.`:'Il faut la valeur exacte.'}</p></div>${send(true)}`:`<p class="mut">Entre ${q.min} et ${q.max}${u}, ${q.tol?`à ${q.tol} près`:'valeur exacte'}.</p>`}
+ if(rv)return `<p class="big">${esc(q.ok)}<small>${q.pick==null?'':`Réponse donnée : ${esc(q.pick)||'aucune'}`}</small></p>`;
+ return my?`<form id="lf" style="display:grid;gap:12px"><input type="text" id="lt" maxlength="60" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris ta réponse" aria-label="Ta réponse"><p class="mut">Les accents et les petites fautes sont tolérés.</p><button class="btn go">Valider</button></form>`:`<p class="mut">La réponse s'écrit au clavier.</p>`}
 function render(){const f=document.activeElement?.id,val={};app.querySelectorAll('input[type=text]').forEach(i=>val[i.id]=[i.value,i.selectionStart]);const sc=$('.score')?.scrollLeft||0;
- app.innerHTML=top()+X[screen]();qid=V?.q?.id||0;paintNet();
+ app.innerHTML=top()+X[screen]();const nq=V?.q?.id||0,fresh=nq!==qid;qid=nq;paintNet();const hb=$('#b3');if(hb&&B3.ok){hb.prepend(B3.cv);B3.sync(V,rolling,mine.has(V.pl[V.cur].id))}const lt=$('#lt');if(lt&&val.lt&&!fresh)lt.value=val.lt[0];
  const n=$('#nm');if(n)n.value=val.nm?.[0]??me.name;if(val.cd&&$('#cd'))$('#cd').value=val.cd[0];
- if(f&&f!=='dlg'){const e=document.getElementById(f);if(e&&app.contains(e)){e.focus({preventScroll:true});if(val[f])e.setSelectionRange(val[f][1],val[f][1])}}
+ if(f&&f!=='dlg'){const e=document.getElementById(f);if(e&&app.contains(e)){e.focus({preventScroll:true});if(val[f]&&e.setSelectionRange&&e.type==='text')e.setSelectionRange(val[f][1],val[f][1])}}
  const s=$('.score');if(s){s.scrollLeft=sc;const o=$('.pl.on');if(o)s.scrollLeft=o.offsetLeft-s.offsetLeft-20}
  const key=screen+(V?V.ph+V.cur+(V.q?.id||''):'');if(key!==lastKey){lastKey=key;scrollTo(0,0);$('#live').textContent=$('main h2')?.textContent||''}}
 function paintNet(){const e=$('.net');if(!e)return;const show=role&&!up;e.hidden=!show;e.textContent=netErr?'Hors ligne':'Connexion…'}
@@ -892,26 +1579,29 @@ function modal({t,p='',input,ok}){$('#dt').textContent=t;$('#dp').textContent=p;
 $('#dform').onsubmit=e=>{e.preventDefault();dlg.close();done($('#di').value.trim()||true)};$('#dno').onclick=()=>dlg.close();
 const keepName=()=>{const n=$('#nm');if(n)me.name=n.value.trim();store.set('me',me)};
 const A={mute(){mute=!mute;store.set('mute',mute);render()},home(){keepName();screen='home';render()},setup(){screen='setup';err='';render()},resume,quit(){if(role==='host'&&G){G.ph='closed';pub()}else say('bye');setTimeout(quit,role==='host'?250:60)},
- retry(){link(joinCode,false);render()},cfg(v,e){cfg[e.dataset.k]+=+v;render()},clock(v){cfg.clock=+v;render()},
+ retry(){link(joinCode,false);render()},cfg(v,e){cfg[e.dataset.k]+=+v;render()},clock(v){cfg.clock=+v;render()},lvl(v){cfg.lvl=v;render()},pawn(v){go('pawn',+v)},cam(v,b){b.textContent=B3.toggle()?'Suivre le pion':"Vue d'ensemble"},
+ valid(){go('answer',D.v)},multi(v){v=+v;D.v=D.v.includes(v)?D.v.filter(x=>x!==v):[...D.v,v];render()},order(v){v=+v;D.v=D.v.includes(v)?D.v.slice(0,D.v.indexOf(v)):[...D.v,v];render()},line(v){D.at=+v;D.v[v]=null;render()},chip(v){D.v[D.at]=+v;const n=D.v.indexOf(null);if(n>=0)D.at=n;render()},est(v){D.v=Math.min(V.q.max,Math.max(V.q.min,D.v+ +v));$('#er').value=D.v;showE()},
  create(){keepName();cfg.play=$('#pl').checked;if(cfg.play&&!me.name){$('#nm').focus();$('#nm').placeholder='Écris ton prénom pour jouer';return}create()},
  async local(){const n=await modal({t:'Nouveau joueur',p:'Il jouera sur cet appareil, à tour de rôle.',input:1,ok:'Ajouter'});if(n&&G.ph==='lobby'&&G.pl.length<G.max){addP('l'+Math.random().toString(36).slice(2,8),n===true?'':n,1);pub()}},
  async 'ask-quit'(){await modal({t:'Quitter la partie ?',p:role==='host'?'La partie s’arrêtera pour tout le monde.':'Tu pourras revenir avec le même code et le même prénom.',ok:'Quitter'});A.quit()},
  edit(v){edit=v;render()},th(v){const p=V.pl.find(x=>x.id===edit);v=+v;let a=p.th.includes(v)?p.th.filter(x=>x!==v):[...p.th,v];if(a.length>V.n)a=a.slice(-V.n);if(role!=='host'){p.th=a;render()}go('themes',a)},
  kick(v){go('kick',v)},start(){go('start')},roll(){go('roll')},move(v){go('move',+v)},answer(v){go('answer',+v)},next(){go('next')},skip(){go('skip')},again(){confetti(0);go('again')}};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!(busy&&['roll','move','answer','next'].includes(b.dataset.a)))A[b.dataset.a](b.dataset.v,b)});
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf'){const c=$('#cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){err='Le code compte 5 caractères.';return render()}err='';joinCode=c;screen='name';render();$('#nm').focus()}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!(busy&&['roll','move','answer','next','valid'].includes(b.dataset.a)))A[b.dataset.a](b.dataset.v,b)});
+const showE=()=>$('#eo').textContent=D.v+(V.q.u?' '+V.q.u:'');app.addEventListener('input',e=>{if(e.target.id==='er'){D.v=+e.target.value;showE()}});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf'){const t=$('#lt').value.trim();return t?go('answer',t):$('#lt').focus()}if(e.target.id==='jf'){const c=$('#cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){err='Le code compte 5 caractères.';return render()}err='';joinCode=c;screen='name';render();$('#nm').focus()}
  if(e.target.id==='nf'){keepName();if(!me.name)return $('#nm').focus();join(joinCode)}});
 app.addEventListener('change',e=>{if(e.target.id==='pl')cfg.play=e.target.checked});
 
 /* ---------- Confettis en parts ---------- */
 let bits=[],raf;
-function confetti(n){const c=$('#fx');if(!n||calm){bits=[];c.hidden=true;return}c.hidden=false;c.width=innerWidth;c.height=innerHeight;for(let i=0;i<n;i++)bits.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*15,vy:-Math.random()*15-3,r:7+rnd(13),a:Math.random()*6,s:(Math.random()-.5)*.3,c:TH[rnd(18)].c});cancelAnimationFrame(raf);let pt=performance.now();
+function confetti(n){const c=$('#fx');if(!n||calm){bits=[];c.hidden=true;return}c.hidden=false;c.width=innerWidth;c.height=innerHeight;for(let i=0;i<n;i++)bits.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*15,vy:-Math.random()*15-3,r:7+rnd(13),a:Math.random()*6,s:(Math.random()-.5)*.3,c:TH[rnd(NT)].c});cancelAnimationFrame(raf);let pt=performance.now();
  const f=t=>{const k=Math.min(3,(t-pt)/16.7);pt=t;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);bits=bits.filter(b=>b.y<c.height+40);for(const b of bits){b.vy+=.28*k;b.x+=b.vx*k;b.y+=b.vy*k;b.a+=b.s*k;g.fillStyle=b.c;g.strokeStyle='#10163a';g.lineWidth=2;g.beginPath();g.moveTo(b.x,b.y);g.arc(b.x,b.y,b.r*1.5,b.a,b.a+1);g.closePath();g.fill();g.stroke()}if(bits.length)raf=requestAnimationFrame(f);else c.hidden=true};raf=requestAnimationFrame(f)}
 
 /* ---------- Fond animé ---------- */
-$('#sky').insertAdjacentHTML('beforeend',[[4,26,38,-4],[20,14,29,-17],[33,34,52,-31],[50,12,25,-9],[62,22,41,-22],[76,40,60,-48],[88,16,31,-2],[12,18,45,-36],[69,13,34,-27]].map(([x,s,d,w],i)=>`<i style="left:${x-6}%;--s:${s}vmin;--d:${d}s;--w:${w}s;--r:${(i%2?1:-1)*(18+i*3)||20}s;--x:${(i%3-1)*9}vw;--y:${i*11}%"><svg viewBox="0 0 100 100"><path d="M50 92L14 24A62 62 0 0 1 86 24Z" fill="${TH[(i*5+1)%18].c}" stroke="#10163a" stroke-width="4" stroke-linejoin="round"/></svg></i>`).join('').replace(/--r:-/g,'animation-direction:normal;--r:'));
+$('#sky').insertAdjacentHTML('beforeend',[[4,26,38,-4],[20,14,29,-17],[33,34,52,-31],[50,12,25,-9],[62,22,41,-22],[76,40,60,-48],[88,16,31,-2],[12,18,45,-36],[69,13,34,-27]].map(([x,s,d,w],i)=>`<i style="left:${x-6}%;--s:${s}vmin;--d:${d}s;--w:${w}s;--r:${(i%2?1:-1)*(18+i*3)||20}s;--x:${(i%3-1)*9}vw;--y:${i*11}%"><svg viewBox="0 0 100 100"><path d="M50 92L14 24A62 62 0 0 1 86 24Z" fill="${TH[(i*5+1)%NT].c}" stroke="#10163a" stroke-width="4" stroke-linejoin="round"/></svg></i>`).join('').replace(/--r:-/g,'animation-direction:normal;--r:'));
 
 /* ---------- Démarrage ---------- */
 function fromHash(){const c=(location.hash||'').slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(c)&&!role){joinCode=c;screen='name';render()}}
-render();fromHash();addEventListener('hashchange',fromHash);
+B3.pick=i=>{if(!busy&&V?.ph==='move'&&mine.has(V.pl[V.cur].id))go('move',i)};
+render();fromHash();script('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(()=>{B3.start(TH,calm);B3.colors?.(c=>PC[c]);if(!B3.ok)b3dead=true},()=>{b3dead=true}).catch(()=>{b3dead=true}).finally(()=>{if(screen==='play')render()});addEventListener('hashchange',fromHash);
 }</script></body></html>

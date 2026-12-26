@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Camembert quiz</title>
+<meta name="claude:search" content="Jeu de quiz en français façon Trivial Pursuit, à plusieurs écrans. Un joueur crée la partie, règle le nombre de joueurs, de thèmes et de camemberts, puis les autres rejoignent par QR code ou code. Plateau circulaire coloré, dé, 18 thèmes et plus de 500 questions, sur fond bleu animé.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3bdb">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#1f3bdb;--deep:#1730b8;--ink:#10163a;--paper:#fff;--soft:#e9edff;--go:#ffdf3a;--ok:#2fd08a;--no:#ff5a4e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:#fff;font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8.4vw,52px)}h2{font-size:clamp(21px,5vw,30px)}h3{font-size:17px;font-weight:600}
+p{margin:0}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+.i{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.13em}
+.btn{min-height:52px;padding:12px 22px;border-radius:16px;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(16,22,58,.55);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(16,22,58,.55)}
+.btn.go{background:var(--go)}.btn:disabled{opacity:.5;cursor:default}
+.lnk{background:none;min-height:44px;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#sky{position:fixed;inset:0;overflow:hidden;z-index:-1;background:var(--bg)}
+#sky .ray{position:absolute;left:50%;top:50%;width:230vmax;height:230vmax;margin:-115vmax;border-radius:50%;background:repeating-conic-gradient(var(--deep) 0 10deg,transparent 0 20deg);opacity:.55;animation:spin 140s linear infinite}
+#sky i{position:absolute;bottom:-34vmin;width:var(--s);height:var(--s);animation:rise var(--d) linear var(--w) infinite;will-change:transform;opacity:.42}
+#sky i svg{width:100%;height:100%;display:block;animation:spin var(--r) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{to{transform:translate3d(var(--x),calc(-100vh - 75vmin),0)}}
+@media (prefers-reduced-motion:reduce){#sky i{bottom:var(--y)}}
+</style>
+<div id="sky" aria-hidden="true"><div class="ray"></div></div>
+
+<style>
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;max-width:1180px;width:100%;margin:0 auto}
+.top b{font-family:Unbounded,sans-serif;font-size:15px}.top span{flex:1}
+.top button{width:44px;height:44px;border-radius:14px;background:rgba(16,22,58,.35);font-size:20px;color:#fff}
+.net{font-size:14px;flex:none!important;padding:4px 10px;border-radius:99px;background:var(--ink)}
+main{flex:1;display:grid;align-content:center;gap:22px;width:100%;max-width:1080px;margin:0 auto;padding:10px 0}
+.home{justify-items:center;text-align:center}
+.home .wheel{width:min(78vw,44vh,440px)}
+.home .acts{display:grid;gap:14px;width:100%;max-width:400px}
+.join{display:flex;gap:10px}.join input{flex:1;text-transform:uppercase;letter-spacing:.12em;font-weight:800;text-align:center}
+input[type=text]{min-height:52px;width:100%;border:0;border-radius:16px;padding:10px 16px;background:#fff;color:var(--ink);font-size:17px;font-weight:700}
+input::placeholder{color:#626a92;letter-spacing:0;text-transform:none;font-weight:500}
+.panel{background:var(--paper);color:var(--ink);border-radius:26px;padding:clamp(18px,4vw,30px);display:grid;gap:18px;align-content:start}
+.panel input[type=text]{background:var(--soft)}
+.panel :focus-visible{outline-color:var(--bg);box-shadow:none}
+.mut{color:#4b5380;font-size:15px}.home .mut,.err{color:#fff}
+.err{background:var(--ink);border-radius:14px;padding:10px 14px;font-weight:700}
+details{max-width:520px;text-align:left}summary{cursor:pointer;font-weight:700;min-height:44px;display:grid;place-items:center;text-decoration:underline;text-underline-offset:4px}
+details ol{margin:0;padding:16px 18px 16px 38px;background:rgba(16,22,58,.6);border-radius:18px;display:grid;gap:6px;font-size:16px}
+.narrow{max-width:560px;width:100%;margin:0 auto}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.step{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:16px;padding:4px}
+.step button{width:46px;height:46px;border-radius:12px;background:#fff;font-size:24px;font-weight:800;line-height:1}
+.step button:disabled{opacity:.35}.step output{min-width:42px;text-align:center;font:800 20px Unbounded,sans-serif}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:16px;padding:4px;grid-column:1/-1}
+.seg button{flex:1;min-height:44px;border-radius:12px;background:none;font-weight:700;padding:4px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:700}.chk input{width:24px;height:24px;accent-color:var(--bg)}
+.lobby{grid-template-columns:minmax(0,1fr);align-items:start}
+.inv .code{margin:8px 0}.inv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.inv .qr{width:clamp(116px,30vw,170px);aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.code{font:800 clamp(23px,6.6vw,30px)/1 Unbounded,sans-serif;letter-spacing:.04em}
+.who{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.who li{display:flex;align-items:center;gap:10px;min-height:48px}
+.who .t{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-left:auto}.who .x{width:40px;height:40px;border-radius:12px;background:var(--soft);font-weight:800}
+.who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:var(--c);color:var(--ink);border:3px solid var(--ink)}.off{opacity:.45}
+.dot{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:var(--ink);font-size:17px;border:1.5px solid rgba(16,22,58,.25)}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:none;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--soft);font-weight:700}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.themes button{min-height:88px;border-radius:18px;background:var(--c);color:var(--ink);font-weight:700;font-size:14px;line-height:1.15;padding:10px 5px;display:grid;justify-items:center;align-content:center;gap:6px;border:3px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(16,22,58,.12);transition:transform .15s}
+.themes .i{font-size:29px}.themes [aria-pressed=true]{border-color:var(--ink);transform:scale(.95);box-shadow:inset 0 0 0 3px #fff}
+.themes button:disabled{background:var(--soft);color:#626a92;cursor:default}
+.bar{position:sticky;bottom:10px;display:grid;gap:8px}.bar .btn{width:100%}
+@media(min-width:820px){.lobby{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+</style>
+<style>
+.game{align-content:space-evenly;gap:12px}
+.score{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px}
+.pl{flex:1 0 104px;max-width:200px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:16px;background:rgba(16,22,58,.82);font-weight:700;font-size:15px;line-height:1.15}
+.pl svg{width:42px;height:42px;flex:none}.pl span{overflow:hidden}.pl em{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--go)}
+.board{width:min(100%,60vh,600px);width:min(100%,60dvh,600px);margin:0 auto;display:block;overflow:visible}
+.cell{stroke:var(--ink);stroke-width:2}.tgt{cursor:pointer}.tgt .cell{stroke:#fff;stroke-width:5;animation:pul .8s ease-in-out infinite alternate}.dim{opacity:.38}
+@keyframes pul{to{stroke:var(--go);stroke-width:8}}
+.pawn{transition:transform .17s ease-out}.pawn text,.num{font:800 13px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
+.die{transform-box:fill-box;transform-origin:center}.die.roll{animation:tum .8s ease-in-out}
+@keyframes tum{0%{transform:rotate(0) scale(1)}45%{transform:rotate(400deg) scale(1.35)}100%{transform:rotate(720deg) scale(1)}}
+.ctl{display:grid;gap:12px;text-align:center;justify-items:center;align-content:center}
+.ctl .btn{width:100%;max-width:430px}.dirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
+.dirs .btn{background:var(--c);padding:10px 8px;line-height:1.15;font-size:16px;display:grid;justify-items:center;gap:4px}.dirs small{font-size:14px;font-weight:700}
+.card{--c:#fff;grid-column:1/-1;width:100%;max-width:760px;margin:auto;animation:pop .32s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.86) rotate(-2deg);opacity:0}}
+.card header{background:var(--c);color:var(--ink);border-radius:26px 26px 0 0;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:800}
+.card header .i{font-size:34px}.card header span{flex:1;line-height:1.2}.card header small{display:block;font-size:14px;font-weight:700}
+.clk{font:800 24px Unbounded,sans-serif}.clk.hot{color:#b00016}
+.card .panel{border-radius:0 0 26px 26px}
+.card h2{font:800 clamp(21px,5vw,29px)/1.22 Figtree,sans-serif}
+.flag{width:min(260px,70%);margin:0 auto;border-radius:6px;box-shadow:0 0 0 2px rgba(16,22,58,.3);display:block}
+.ans{display:grid;gap:10px}.ans button{min-height:58px;border-radius:16px;background:var(--soft);font-weight:700;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:12px;color:var(--ink)}
+.ans button:disabled{cursor:default}
+.ans i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;font-weight:800}
+.ans .good{background:var(--ok)}.ans .bad{background:var(--no)}.ans .rest{opacity:.5}
+.res{font-weight:800;font-size:19px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rank li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px}.rank svg{width:54px;height:54px}.rank b{margin-left:auto}
+@media(min-width:560px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:820px) and (orientation:landscape){.game{max-width:1180px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:center;gap:20px 34px}.game .score{grid-column:1/-1;justify-content:center}.board{width:min(100%,72vh)}}
+@media(max-height:500px) and (orientation:landscape){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.board{width:min(100%,calc(100vh - 100px))}.top{min-height:0;margin-bottom:-44px}.top>*{z-index:1}.top b{visibility:hidden}.game .score{margin-right:104px;justify-content:start}main{padding:0}.pl{padding:2px 10px 2px 4px}.game{gap:8px 20px}#app{padding-block:8px}}
+dialog{border:0;padding:0;background:none;width:min(420px,calc(100vw - 32px));color:var(--ink)}dialog::backdrop{background:rgba(16,22,58,.7)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<div id="app"><div class="top"><b>Camembert quiz</b><span></span></div><main></main></div>
+<dialog id="dlg"><form class="panel" id="dform"><h2 id="dt"></h2><p id="dp"></p><input type="text" id="di" maxlength="14" autocomplete="off" aria-label="Prénom"><button class="btn go" id="dok"></button><button class="btn" type="button" id="dno">Annuler</button></form></dialog>
+<canvas id="fx" hidden></canvas><div id="live" class="vh" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-arrows-clockwise" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1-5.66-13.66L180.65,72a79.48,79.48,0,0,0-54.72-22.09h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27,96,96,0,0,1,192,60.7l18.36-18.36A8,8,0,0,1,224,48ZM186.41,183.29A80,80,0,0,1,75.35,184l18.31-18.31A8,8,0,0,0,88,152H40a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66L64,195.3a95.42,95.42,0,0,0,66,26.76h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol>
+<symbol id="i-atom" viewBox="0 0 256 256"><path d="M196.12,128c24.65-34.61,37.22-70.38,19.74-87.86S162.61,35.23,128,59.88C93.39,35.23,57.62,22.66,40.14,40.14S35.23,93.39,59.88,128c-24.65,34.61-37.22,70.38-19.74,87.86h0c5.63,5.63,13.15,8.14,21.91,8.14,18.47,0,42.48-11.17,66-27.88C151.47,212.83,175.47,224,194,224c8.76,0,16.29-2.52,21.91-8.14h0C233.34,198.38,220.77,162.61,196.12,128Zm8.43-76.55c7.64,7.64,2.48,32.4-18.52,63.28a300.33,300.33,0,0,0-21.19-23.57A302.47,302.47,0,0,0,141.27,70C172.15,49,196.91,43.81,204.55,51.45Zm-153.1,0c2.2-2.21,5.83-3.35,10.62-3.35C73.89,48.1,92.76,55,114.72,70A304,304,0,0,0,91.16,91.16,300.33,300.33,0,0,0,70,114.73C49,83.85,43.81,59.09,51.45,51.45Zm0,153.1C43.81,196.91,49,172.15,70,141.27a300.33,300.33,0,0,0,21.19,23.57A304.18,304.18,0,0,0,114.73,186C83.85,207,59.09,212.19,51.45,204.55ZM128,140a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm76.55,64.56c-7.64,7.65-32.4,2.48-63.28-18.52a304.18,304.18,0,0,0,23.57-21.19A300.33,300.33,0,0,0,186,141.27C207,172.15,212.19,196.91,204.55,204.55Z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 256 256"><path d="M248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208ZM16.3,98.18a8,8,0,0,1,3.51-9l104-64a8,8,0,0,1,8.38,0l104,64A8,8,0,0,1,232,104H208v64h16a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H48V104H24A8,8,0,0,1,16.3,98.18ZM144,160a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Zm-48,0a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Z"/></symbol>
+<symbol id="i-book-open-text" viewBox="0 0 256 256"><path d="M232,48H168a32,32,0,0,0-32,32v87.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V80A32,32,0,0,0,88,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,23.94,7.9,7.9,0,0,0,5.12,7.55A8,8,0,0,0,136,232a24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM208,168H168.27a8.17,8.17,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h39.73a8.17,8.17,0,0,1,8.25,7.47A8,8,0,0,1,208,168Zm0-32H168.27a8.17,8.17,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h39.73a8.17,8.17,0,0,1,8.25,7.47A8,8,0,0,1,208,136Zm0-32H168.27A8.17,8.17,0,0,1,160,96.53,8,8,0,0,1,168,88h39.73A8.17,8.17,0,0,1,216,95.47,8,8,0,0,1,208,104Z"/></symbol>
+<symbol id="i-bread" viewBox="0 0 256 256"><path d="M200,40H48a40,40,0,0,0-16,76.65V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V116.65A40,40,0,0,0,200,40Zm-56,64a8,8,0,0,0,0,16v80H48V120a8,8,0,0,0,0-16,24,24,0,0,1,0-48h96a24,24,0,0,1,0,48Z"/></symbol>
+<symbol id="i-cat" viewBox="0 0 256 256"><path d="M222.83,33.54a16,16,0,0,0-18.14,3.15c-.14.14-.26.27-.38.41L187.05,57A111.28,111.28,0,0,0,69,57L51.69,37.1c-.12-.14-.24-.27-.38-.41a16,16,0,0,0-18.14-3.15A16.4,16.4,0,0,0,24,48.46V136c0,49,40.06,89.63,91.56,95.32a4,4,0,0,0,4.44-4v-32l-13.42-13.43a8.22,8.22,0,0,1-.41-11.37,8,8,0,0,1,11.49-.18L128,180.68l10.34-10.35a8,8,0,0,1,11.49.18,8.22,8.22,0,0,1-.41,11.37L136,195.31v32a4,4,0,0,0,4.44,4C191.94,225.62,232,185,232,136V48.46A16.4,16.4,0,0,0,222.83,33.54ZM84,152a12,12,0,1,1,12-12A12,12,0,0,1,84,152Zm20-64a8,8,0,1,1-16,0V69a8,8,0,0,1,16,0Zm32,0a8,8,0,1,1-16,0V64a8,8,0,0,1,16,0Zm16,0V69a8,8,0,0,1,16,0V88a8,8,0,1,1-16,0Zm20,64a12,12,0,1,1,12-12A12,12,0,0,1,172,152Z"/></symbol>
+<symbol id="i-film-slate" viewBox="0 0 256 256"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 256 256"><path d="M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z"/></symbol>
+<symbol id="i-globe-hemisphere-west" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.62,87.62,0,0,1-6.4,32.94l-44.7-27.49a15.92,15.92,0,0,0-6.24-2.23l-22.82-3.08a16.11,16.11,0,0,0-16,7.86h-8.72l-3.8-7.86a15.91,15.91,0,0,0-11-8.67l-8-1.73L96.14,104h16.71a16.06,16.06,0,0,0,7.73-2l12.25-6.76a16.62,16.62,0,0,0,3-2.14l26.91-24.34A15.93,15.93,0,0,0,166,49.1l-.36-.65A88.11,88.11,0,0,1,216,128ZM40,128a87.53,87.53,0,0,1,8.54-37.8l11.34,30.27a16,16,0,0,0,11.62,10l21.43,4.61L96.74,143a16.09,16.09,0,0,0,14.4,9h1.48l-7.23,16.23a16,16,0,0,0,2.86,17.37l.14.14L128,205.94l-1.94,10A88.11,88.11,0,0,1,40,128Z"/></symbol>
+<symbol id="i-hands-praying" viewBox="0 0 256 256"><path d="M235.32,180l-36.24-36.25L162.62,23.46A21.76,21.76,0,0,0,128,12.93,21.76,21.76,0,0,0,93.38,23.46L56.92,143.76,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-122.22A5.78,5.78,0,0,1,120,29.78Zm47.44,41.38L143,175.72a23.85,23.85,0,0,1-7-17v-129a5.78,5.78,0,0,1,11.31-1.68l37,122.22a8,8,0,0,0,2,3.34l14.49,14.49Z"/></symbol>
+<symbol id="i-horse" viewBox="0 0 256 256"><path d="M202.05,55A103.24,103.24,0,0,0,128,24h-8a8,8,0,0,0-8,8V59.53L11.81,121.19a8,8,0,0,0-2.59,11.05l13.78,22,.3.43a31.84,31.84,0,0,0,31.34,12.83c13.93-2.36,38.62-6.54,61.4,3.29l-26.6,36.57A84.71,84.71,0,0,1,69.34,194,8,8,0,1,0,58.67,206a103.32,103.32,0,0,0,69.26,26l2.17,0a104,104,0,0,0,72-177ZM124,112a12,12,0,1,1,12-12A12,12,0,0,1,124,112Z"/></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 256 256"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></symbol>
+<symbol id="i-magic-wand" viewBox="0 0 256 256"><path d="M248,152a8,8,0,0,1-8,8H224v16a8,8,0,0,1-16,0V160H192a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,248,152ZM56,72H72V88a8,8,0,0,0,16,0V72h16a8,8,0,0,0,0-16H88V40a8,8,0,0,0-16,0V56H56a8,8,0,0,0,0,16ZM184,192h-8v-8a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM219.31,80,80,219.31a16,16,0,0,1-22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,22.63,0l20.68,20.68A16,16,0,0,1,219.31,80ZM208,68.69,187.31,48l-32,32L176,100.69Z"/></symbol>
+<symbol id="i-music-notes" viewBox="0 0 256 256"><path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 256 256"><path d="M220.8,169.6A8,8,0,0,0,216,168h-8V64a32,32,0,0,0-32-32H40A32,32,0,0,0,8,64C8,77.61,18.05,85.54,19.2,86.4h0A7.89,7.89,0,0,0,24,88a8,8,0,0,0,4.87-14.33h0C28.83,73.62,24,69.74,24,64a16,16,0,0,1,32,0V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32C232,178.39,222,170.46,220.8,169.6ZM104,96h64a8,8,0,0,1,0,16H104a8,8,0,0,1,0-16Zm-8,40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Zm104,72H107.71A31.82,31.82,0,0,0,112,192a26.92,26.92,0,0,0-1.21-8h102a12.58,12.58,0,0,1,3.23,8A16,16,0,0,1,200,208Z"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></symbol>
+<symbol id="i-soccer-ball" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,39.38,24.79-17.05a88.41,88.41,0,0,1,36.18,27l-8,26.94c-.2,0-.41.1-.61.17l-22.82,7.41a7.59,7.59,0,0,0-1,.4L136,88.62c0-.2,0-.41,0-.62V64C136,63.79,136,63.58,136,63.38ZM95.24,46.33,120,63.38c0,.2,0,.41,0,.62V88c0,.21,0,.42,0,.62L91.44,108.29a7.59,7.59,0,0,0-1-.4l-22.82-7.41c-.2-.07-.41-.12-.61-.17l-8-26.94A88.41,88.41,0,0,1,95.24,46.33Zm-13,129.09H53.9a87.4,87.4,0,0,1-13.79-43.07l22-16.88a5.77,5.77,0,0,0,.58.22l22.83,7.42a7.83,7.83,0,0,0,.93.22l10.79,31.42c-.15.18-.3.36-.44.55L82.7,174.71A7.8,7.8,0,0,0,82.24,175.42ZM150.69,213a88.16,88.16,0,0,1-45.38,0L95.25,184.6c.13-.16.27-.31.39-.48l14.11-19.42a7.66,7.66,0,0,0,.46-.7h35.58a7.66,7.66,0,0,0,.46.7l14.11,19.42c.12.17.26.32.39.48Zm23.07-37.61a7.8,7.8,0,0,0-.46-.71L159.19,155.3c-.14-.19-.29-.37-.44-.55l10.79-31.42a7.83,7.83,0,0,0,.93-.22l22.83-7.42a5.77,5.77,0,0,0,.58-.22l22,16.88a87.4,87.4,0,0,1-13.79,43.07Z"/></symbol>
+<symbol id="i-speaker-high" viewBox="0 0 256 256"><path d="M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"/></symbol>
+<symbol id="i-speaker-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z"/></symbol>
+<symbol id="i-sword" viewBox="0 0 256 256"><path d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-8.69,8.7a16,16,0,0,0,0,22.63l22,22-32,32a16,16,0,0,0,0,22.63l8.69,8.68a16,16,0,0,0,22.62,0l32-32,22,22a16,16,0,0,0,22.64,0l8.69-8.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32Zm-8,68.06-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"/></symbol>
+<symbol id="i-television-simple" viewBox="0 0 256 256"><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200ZM200,100v80a4,4,0,0,1-4,4H60a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4H196A4,4,0,0,1,200,100Z"/></symbol>
+</defs></svg>
+
+<!-- Base de questions : "#theme" puis une ligne par question : Question|bonne réponse|fausse|fausse|fausse
+     Drapeaux dessinés : {v:} bandes verticales, {h:} horizontales, {n:} croix nordique, {c:} disque, {s:} croix suisse -->
+<script type="text/plain" id="base">
+#potter
+Quel est le numéro du quai d'où part le Poudlard Express ?|9 ¾|7 ½|10 ¼|8 ¾
+Dans quelle maison Harry est-il envoyé par le Choixpeau ?|Gryffondor|Serpentard|Serdaigle|Poufsouffle
+Quel animal est Hedwige ?|Une chouette|Un chat|Un crapaud|Un rat
+Quel est le vrai nom de Voldemort ?|Tom Jedusor|Regulus Black|Barty Croupton|Gellert Grindelwald
+Quel sortilège sert à désarmer un adversaire ?|Expelliarmus|Lumos|Accio|Alohomora
+Quel est le métier des parents d'Hermione ?|Dentistes|Professeurs|Avocats|Boulangers
+Combien de joueurs compte une équipe de Quidditch ?|7|6|9|11
+Quel est le nom de l'elfe de maison libéré par Harry ?|Dobby|Kreattur|Winky|Gripsec
+Quelle forme prend le Patronus de Harry ?|Un cerf|Un loup|Un phénix|Une loutre
+Qui est le parrain de Harry ?|Sirius Black|Remus Lupin|Arthur Weasley|Rubeus Hagrid
+Comment s'appelle le phénix de Dumbledore ?|Fumseck|Buck|Norbert|Croûtard
+En combien de morceaux Voldemort voulait-il diviser son âme ?|7|3|5|13
+Quelle matière Severus Rogue enseigne-t-il au début de la saga ?|Les potions|La métamorphose|Les sortilèges|La botanique
+Que permet de voir le miroir du Riséd ?|Son désir le plus profond|L'avenir|Ses ennemis|Son passé
+Quelle est la prison des sorciers ?|Azkaban|Nurmengard|Durmstrang|Gringotts
+Quel animal est Croûtard, le compagnon de Ron ?|Un rat|Un hibou|Un crapaud|Un chat
+Quel est le nom du chat d'Hermione ?|Pattenrond|Miss Teigne|Trevor|Coquecigrue
+Quelle école française participe au Tournoi des Trois Sorciers ?|Beauxbâtons|Durmstrang|Ilvermorny|Mahoutokoro
+Comment s'appelle le chien à trois têtes de Hagrid ?|Touffu|Crockdur|Aragog|Buck
+Quel fantôme est attaché à la maison Gryffondor ?|Nick Quasi-Sans-Tête|Le Baron Sanglant|La Dame Grise|Le Moine Gras
+Quelle banque gardent les gobelins ?|Gringotts|Ollivander|Honeydukes|Zonko
+Quel est le surnom de James Potter dans la bande des Maraudeurs ?|Cornedrue|Patmol|Lunard|Queudver
+Quelle créature habite la Chambre des Secrets ?|Un basilic|Un dragon|Une acromentule|Un sphinx
+Quel sortilège allume le bout d'une baguette ?|Lumos|Nox|Incendio|Reparo
+Quel poste Harry occupe-t-il au Quidditch ?|Attrapeur|Gardien|Batteur|Poursuiveur
+Dans quelle rue vivent les Dursley ?|Privet Drive|Baker Street|Abbey Road|Square Grimmaurd
+Qui a écrit les romans Harry Potter ?|J. K. Rowling|J. R. R. Tolkien|Philip Pullman|C. S. Lewis
+Quel objet permet à Hermione de suivre plusieurs cours en même temps ?|Un Retourneur de Temps|Une Pensine|Un Portoloin|Une Plume à Papote
+Qui fabrique la baguette de Harry ?|Ollivander|Fleury|Barjow|Gregorovitch
+Quel est l'animal emblème de Poufsouffle ?|Le blaireau|L'aigle|Le lion|Le serpent
+#cinema
+Qui a réalisé « Titanic » (1997) ?|James Cameron|Steven Spielberg|Ridley Scott|Peter Jackson
+Quel acteur joue Jack Sparrow dans « Pirates des Caraïbes » ?|Johnny Depp|Orlando Bloom|Brad Pitt|Tom Cruise
+Quel film français de 2011 réunit Omar Sy et François Cluzet ?|Intouchables|Samba|Le Prénom|The Artist
+Quelle ville accueille le Festival du film où l'on remet la Palme d'or ?|Cannes|Venise|Berlin|Deauville
+Comment s'appelle le robot doré de « Star Wars » ?|C-3PO|R2-D2|BB-8|K-2SO
+Qui a réalisé « Psychose » ?|Alfred Hitchcock|Stanley Kubrick|Orson Welles|Billy Wilder
+Quel acteur incarne Neo dans « Matrix » ?|Keanu Reeves|Will Smith|Laurence Fishburne|Hugo Weaving
+Dans « Forrest Gump », à quoi la vie est-elle comparée ?|Une boîte de chocolats|Un long fleuve|Une partie d'échecs|Un train
+Quel réalisateur a signé « Pulp Fiction » ?|Quentin Tarantino|Martin Scorsese|Guy Ritchie|David Fincher
+Quel est le prénom de l'héroïne jouée par Audrey Tautou à Montmartre ?|Amélie|Juliette|Manon|Camille
+Quelle créature menace la plage d'Amity dans le film de 1975 ?|Un requin|Une pieuvre|Un crocodile|Une orque
+Qui joue le rôle principal de « Gladiator » (2000) ?|Russell Crowe|Mel Gibson|Gerard Butler|Joaquin Phoenix
+Quel duo joue dans « La Grande Vadrouille » ?|Bourvil et Louis de Funès|Depardieu et Pierre Richard|Laurel et Hardy|Belmondo et Delon
+Quel est le métier d'Indiana Jones ?|Archéologue|Médecin|Pilote|Journaliste
+Quelle statuette récompense les meilleurs films à Hollywood ?|L'Oscar|Le César|Le Lion d'or|Le Goya
+De quelle couleur est la pilule que Neo choisit ?|Rouge|Bleue|Verte|Blanche
+Qui a composé la musique de « Star Wars » ?|John Williams|Hans Zimmer|Ennio Morricone|Danny Elfman
+Quelle voiture sert de machine à remonter le temps dans « Retour vers le futur » ?|Une DeLorean|Une Mustang|Une Cadillac|Une Corvette
+Quel film met en scène la bataille entre Batman et le Joker joué par Heath Ledger ?|The Dark Knight|Batman Begins|Batman Forever|Justice League
+Quel acteur joue le Terminator ?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Dolph Lundgren
+Qui réalise la trilogie « Le Seigneur des anneaux » ?|Peter Jackson|Guillermo del Toro|Tim Burton|Sam Raimi
+Quel est le nom du parc où vivent les dinosaures de Spielberg ?|Jurassic Park|Dino World|Lost Land|Westworld
+Quel film de 1995 raconte trois jeunes de banlieue et est signé Mathieu Kassovitz ?|La Haine|Taxi|Le Grand Bleu|Nikita
+Quel acteur français a joué Cyrano dans le film de 1990 ?|Gérard Depardieu|Daniel Auteuil|Vincent Cassel|Jean Reno
+Dans « E.T. », que veut faire l'extraterrestre ?|Téléphoner maison|Conquérir la Terre|Devenir humain|Trouver un trésor
+De quel pays vient le cinéma de Bollywood ?|L'Inde|La Chine|L'Égypte|Le Brésil
+Qui sont les inventeurs français du Cinématographe ?|Les frères Lumière|Les frères Montgolfier|Les frères Méliès|Les frères Pathé
+Quel film a pour héros un gorille géant au sommet de l'Empire State Building ?|King Kong|Godzilla|Rampage|Mighty Joe
+Quelle actrice joue la Mia de « La La Land » ?|Emma Stone|Emma Watson|Scarlett Johansson|Natalie Portman
+Dans « Astérix et Obélix : Mission Cléopâtre », qui joue Numérobis ?|Jamel Debbouze|Gad Elmaleh|Christian Clavier|Édouard Baer
+#serie
+Dans quelle ville se déroule « Friends » ?|New York|Los Angeles|Chicago|Boston
+Quel est le métier de Walter White au début de « Breaking Bad » ?|Professeur de chimie|Pharmacien|Policier|Médecin
+Comment s'appelle le café où se retrouvent les amis de « Friends » ?|Central Perk|MacLaren's|Monk's Café|Luke's Diner
+Dans « Game of Thrones », quelle est la devise des Stark ?|L'hiver vient|Feu et sang|Entends-moi rugir|Nous ne semons pas
+Quel est le nom du monde parallèle de « Stranger Things » ?|Le Monde à l'envers|La Zone noire|Le Néant|L'Autre Côté
+Dans « La Casa de Papel », les braqueurs portent des noms de…|Villes|Fruits|Planètes|Couleurs
+Quel médecin boiteux et cynique est joué par Hugh Laurie ?|Dr House|Dr Ross|Dr Shepherd|Dr Cox
+Quel acteur joue Assane Diop dans « Lupin » ?|Omar Sy|Jamel Debbouze|Tahar Rahim|Ladj Ly
+Dans quel château se déroule la série d'Alexandre Astier ?|Kaamelott|Winterfell|Poudlard|Moulinsart
+Quelle série suit les survivants du vol Oceanic 815 ?|Lost|Manifest|The 100|Heroes
+Quelle famille vit au 742 Evergreen Terrace ?|Les Simpson|Les Griffin|Les Bundy|Les Soprano
+Dans « The Walking Dead », contre quoi luttent les survivants ?|Des zombies|Des vampires|Des robots|Des aliens
+Quel est le nom du détective joué par Benedict Cumberbatch ?|Sherlock Holmes|Hercule Poirot|Columbo|Adrian Monk
+De quelle nationalité est la série « Squid Game » ?|Sud-coréenne|Japonaise|Chinoise|Thaïlandaise
+Quel objet Columbo porte-t-il presque toujours ?|Un imperméable|Une écharpe rouge|Un chapeau melon|Des gants
+Quelle actrice joue Mercredi Addams dans la série « Mercredi » ?|Jenna Ortega|Millie Bobby Brown|Zendaya|Emma Myers
+Dans « The Big Bang Theory », quel est le prénom du Dr Cooper ?|Sheldon|Leonard|Howard|Raj
+Quelle série raconte le règne d'Élisabeth II ?|The Crown|Downton Abbey|Bridgerton|Victoria
+Dans « Peaky Blinders », dans quelle ville vit la famille Shelby ?|Birmingham|Londres|Manchester|Liverpool
+Quelle créature est Grogu dans « The Mandalorian » ?|Un enfant de l'espèce de Yoda|Un Ewok|Un Wookiee|Un droïde
+Quel personnage est tueur en série et expert en traces de sang à Miami ?|Dexter|Hannibal|Joe Goldberg|Mindhunter
+Dans « Prison Break », où Michael cache-t-il les plans de la prison ?|Dans son tatouage|Dans un livre|Dans sa montre|Dans une Bible
+Quel est le métier des héroïnes de « Grey's Anatomy » ?|Chirurgiennes|Avocates|Architectes|Policières
+Dans « Plus belle la vie », dans quelle ville se trouve le quartier du Mistral ?|Marseille|Nice|Toulon|Montpellier
+Combien de saisons compte la série originale « Friends » ?|10|8|7|12
+Quel est le vrai nom d'Onze dans « Stranger Things » ?|Jane|Nancy|Joyce|Maxine
+Dans « X-Files », quel est le nom de la partenaire de Mulder ?|Scully|Reyes|Carter|Benson
+Quelle série se déroule dans la prison pour femmes de Litchfield ?|Orange Is the New Black|Wentworth|Oz|Prison Break
+Quel trio de lettres désigne la série sur la police scientifique « Les Experts » ?|CSI|FBI|NCIS|SVU
+Dans « Le Bureau des légendes », qui joue Malotru ?|Mathieu Kassovitz|Romain Duris|Vincent Cassel|Jean Dujardin
+#contes
+Que perd Cendrillon en quittant le bal ?|Une pantoufle de verre|Un collier|Une couronne|Un gant
+Combien de nains accueillent Blanche-Neige ?|7|5|6|9
+Quel animal veut manger les trois petits cochons ?|Le loup|L'ours|Le renard|Le tigre
+Avec quoi le Petit Poucet marque-t-il d'abord son chemin ?|Des cailloux blancs|Des plumes|Des fleurs|Des rubans
+Dans quoi se transforme le carrosse de Cendrillon à minuit ?|Une citrouille|Un melon|Une noix|Un panier
+Quel objet pique la Belle au bois dormant ?|Un fuseau|Une épine|Une aiguille à tricoter|Une flèche
+Combien de temps la Belle au bois dormant dort-elle ?|100 ans|10 ans|7 ans|1 000 ans
+En quoi est faite la maison de la sorcière dans « Hansel et Gretel » ?|En pain et sucreries|En paille|En briques|En os
+Qui a écrit « La Petite Sirène » ?|Hans Christian Andersen|Charles Perrault|Les frères Grimm|La Fontaine
+Quel animal porte des bottes chez Perrault ?|Le chat|Le renard|L'âne|Le coq
+Que plante Jack pour monter chez le géant ?|Des haricots magiques|Des glands|Des pépins de pomme|Des graines de courge
+Quelle formule ouvre la caverne des quarante voleurs ?|Sésame, ouvre-toi|Abracadabra|Hocus pocus|Bibidi-bobidi-bou
+Qui raconte les histoires des « Mille et Une Nuits » ?|Shéhérazade|Dinarzade|Jasmine|Badroulboudour
+De quelle couleur est la barbe du mari qui tue ses épouses ?|Bleue|Rousse|Noire|Verte
+Qu'est-ce qui empêche la princesse d'Andersen de dormir sous ses matelas ?|Un petit pois|Un caillou|Une perle|Une bille
+Quel tissu l'Empereur porte-t-il dans « Les Habits neufs » ?|Aucun, il est nu|De la soie|De l'or|Du velours
+Par quoi Raiponce fait-elle monter ses visiteurs ?|Ses cheveux|Une corde|Une échelle|Un drap
+En quelle matière est fait Pinocchio ?|En bois|En chiffon|En porcelaine|En fer
+Qui est le père de Pinocchio ?|Geppetto|Stromboli|Mangefeu|Jiminy
+Que porte le Petit Chaperon rouge à sa grand-mère chez Perrault ?|Une galette et du beurre|Des pommes|Du poisson|Des fleurs et du miel
+Quel instrument attire les rats de Hamelin ?|Une flûte|Un tambour|Un violon|Une cornemuse
+Dans « Le Vilain Petit Canard », que devient le héros ?|Un cygne|Un aigle|Un paon|Une oie
+Que doit deviner la reine dans « Nain Tracassin » ?|Le nom du nain|Son âge|Son trésor|Son pays
+Quelle peau revêt la princesse qui fuit son père chez Perrault ?|Une peau d'âne|Une peau d'ours|Une peau de loup|Une peau de cerf
+Dans « Boucle d'or », à qui appartient la maison ?|Trois ours|Trois cochons|Sept nains|Un géant
+Que gagne la fille gentille en parlant dans « Les Fées » de Perrault ?|Des fleurs et pierres précieuses|Des crapauds|Des pièces d'argent|Des oiseaux
+Quelle créature sort de la lampe d'Aladin ?|Un génie|Un dragon|Une fée|Un démon à cornes
+Dans « La Reine des neiges » d'Andersen, qui Gerda cherche-t-elle ?|Kay|Hans|Olaf|Peter
+Quelle vieille sorcière russe vit dans une isba sur pattes de poule ?|Baba Yaga|Vassilissa|Morgane|Carabosse
+Que fait la petite marchande d'Andersen pour gagner sa vie ?|Elle vend des allumettes|Elle vend des roses|Elle vend du pain|Elle vend des bougies
+#legendes
+Quel roi légendaire retire une épée du rocher ?|Arthur|Lancelot|Richard|Marc
+Quel enchanteur conseille le roi Arthur ?|Merlin|Gandalf|Morgane|Viviane
+Quel lac abriterait un monstre surnommé Nessie ?|Le Loch Ness|Le lac Léman|Le lac Baïkal|Le lac Titicaca
+Quelle créature mi-homme mi-taureau vit dans le labyrinthe ?|Le Minotaure|Le Centaure|Le Cyclope|Le Satyre
+Qui a tué Méduse ?|Persée|Thésée|Hercule|Achille
+Quelle est la partie vulnérable du corps d'Achille ?|Le talon|Le genou|L'épaule|La nuque
+Combien de travaux Hercule accomplit-il ?|12|7|10|15
+Quel dieu nordique manie le marteau Mjöllnir ?|Thor|Odin|Loki|Balder
+Quel est le roi des dieux grecs ?|Zeus|Poséidon|Hadès|Apollon
+Quel hors-la-loi vole aux riches pour donner aux pauvres ?|Robin des Bois|Guillaume Tell|Zorro|Ivanhoé
+Sur quoi Guillaume Tell tire-t-il une flèche, posée sur la tête de son fils ?|Une pomme|Une poire|Un chapeau|Une pièce
+Quelle cité engloutie est décrite par Platon ?|L'Atlantide|Ys|Avalon|Eldorado
+Quelle cité engloutie appartient aux légendes bretonnes ?|Ys|Troie|Camelot|Thulé
+Quel animal a allaité Romulus et Rémus ?|Une louve|Une ourse|Une chèvre|Une lionne
+Que cherchent les chevaliers de la Table ronde ?|Le Graal|La Toison d'or|La pierre philosophale|L'Arche d'alliance
+Quel animal mythique renaît de ses cendres ?|Le phénix|Le griffon|La licorne|L'hydre
+Quel chien à trois têtes garde les Enfers grecs ?|Cerbère|Argos|Fenrir|Orthos
+Quelle boîte ou jarre contenait tous les maux de l'humanité ?|Celle de Pandore|Celle d'Hélène|Celle de Circé|Celle d'Ariane
+Quel animal sert de piège aux Grecs devant Troie ?|Un cheval de bois|Un bœuf de bronze|Un aigle d'or|Un lion de pierre
+Comment s'appelle le « Bigfoot » de l'Himalaya ?|Le Yéti|Le Chupacabra|Le Kraken|Le Wendigo
+Quel monstre marin géant hante les légendes nordiques des marins ?|Le Kraken|Le Golem|La Tarasque|Le Basilic
+Qui vole trop près du soleil et tombe à la mer ?|Icare|Dédale|Phaéton|Bellérophon
+Quelle est la demeure des guerriers morts chez les Vikings ?|Le Valhalla|L'Olympe|Le Styx|Les Champs Élysées
+Quel métal repousserait les loups-garous ?|L'argent|Le cuivre|L'or|Le plomb
+De quelle région historique est originaire le comte Dracula ?|La Transylvanie|La Bavière|La Bohême|La Toscane
+Quel animal est Pégase ?|Un cheval ailé|Un lion ailé|Un taureau|Un serpent
+Qui est la déesse grecque de l'amour ?|Aphrodite|Athéna|Héra|Artémis
+Quelle créature pose une énigme à Œdipe ?|Le Sphinx|La Chimère|L'Hydre|La Gorgone
+Quelle bête terrorisa la Lozère au XVIIIe siècle ?|La Bête du Gévaudan|Le Dahu|La Vouivre|Le Tatzelwurm
+Quelle forêt bretonne est associée à Brocéliande ?|La forêt de Paimpont|La forêt de Fontainebleau|La forêt des Landes|La forêt de Tronçais
+#musique
+Quel groupe a chanté « Bohemian Rhapsody » ?|Queen|The Beatles|Pink Floyd|U2
+De quelle ville viennent les Beatles ?|Liverpool|Londres|Manchester|Glasgow
+Qui est surnommé le « King of Pop » ?|Michael Jackson|Elvis Presley|Prince|James Brown
+Quel chanteur belge interprète « Papaoutai » ?|Stromae|Arno|Damso|Jacques Brel
+Combien de cordes a une guitare classique ?|6|4|5|8
+Combien de touches compte un piano standard ?|88|76|64|96
+Qui a composé « La Flûte enchantée » ?|Mozart|Beethoven|Bach|Vivaldi
+Quel compositeur devint sourd ?|Beethoven|Chopin|Verdi|Debussy
+Qui chante « La Vie en rose » ?|Édith Piaf|Barbara|Dalida|Mireille Mathieu
+Qui a composé « Les Quatre Saisons » ?|Vivaldi|Haendel|Ravel|Haydn
+Quel duo français portait des casques de robots ?|Daft Punk|Justice|Air|Cassius
+Qui chante « Rolling in the Deep » ?|Adele|Rihanna|Amy Winehouse|Duffy
+De quelle île vient Bob Marley ?|La Jamaïque|Cuba|Haïti|La Barbade
+Quel chanteur est surnommé « le Taulier » ?|Johnny Hallyday|Eddy Mitchell|Renaud|Florent Pagny
+Quel groupe suédois a gagné l'Eurovision avec « Waterloo » ?|ABBA|Roxette|Ace of Base|Europe
+Qui a écrit et chanté « Ne me quitte pas » ?|Jacques Brel|Georges Brassens|Léo Ferré|Charles Aznavour
+À quelle famille appartient le saxophone ?|Les bois|Les cuivres|Les cordes|Les percussions
+Quel est le nom de scène de Stefani Germanotta ?|Lady Gaga|Katy Perry|Sia|Pink
+Quel groupe a pour chanteur Bono ?|U2|Coldplay|R.E.M.|Oasis
+Quel instrument joue Louis Armstrong ?|La trompette|Le piano|La contrebasse|La clarinette
+Qui a composé le « Boléro » ?|Maurice Ravel|Claude Debussy|Georges Bizet|Erik Satie
+Quel opéra de Bizet met en scène une cigarière de Séville ?|Carmen|La Traviata|Tosca|Aïda
+Qui chante « Formidable » en 1963, avec des mots anglais ?|Charles Aznavour|Gilbert Bécaud|Yves Montand|Joe Dassin
+Qui interprète « Les Champs-Élysées » ?|Joe Dassin|Michel Sardou|Claude François|Alain Souchon
+Quel chanteur anglais a pour titres « Shape of You » et « Perfect » ?|Ed Sheeran|Sam Smith|Harry Styles|James Blunt
+Combien de lignes compte une portée ?|5|4|6|7
+Quelle chanteuse est née à Charlemagne, au Québec ?|Céline Dion|Garou|Isabelle Boulay|Lara Fabian
+Quel groupe a sorti l'album « The Dark Side of the Moon » ?|Pink Floyd|Led Zeppelin|The Who|Genesis
+Quel groupe marseillais rappe « Je danse le Mia » ?|IAM|NTM|Fonky Family|MC Solaar
+Quel groupe a enregistré « Smells Like Teen Spirit » ?|Nirvana|Pearl Jam|Metallica|Green Day
+#drapeau
+{v:0055a4,fff,ef4135}À quel pays appartient ce drapeau ?|France|Pays-Bas|Russie|Luxembourg
+{v:009246,fff,ce2b37}À quel pays appartient ce drapeau ?|Italie|Irlande|Mexique|Hongrie
+{v:169b62,fff,ff883e}À quel pays appartient ce drapeau ?|Irlande|Côte d'Ivoire|Italie|Inde
+{v:000,fae042,ed2939}À quel pays appartient ce drapeau ?|Belgique|Allemagne|Roumanie|Andorre
+{h:000,d00,ffce00}À quel pays appartient ce drapeau ?|Allemagne|Belgique|Autriche|Espagne
+{h:fff,0039a6,d52b1e}À quel pays appartient ce drapeau ?|Russie|Slovaquie|Serbie|Pays-Bas
+{h:ae1c28,fff,21468b}À quel pays appartient ce drapeau ?|Pays-Bas|France|Croatie|Russie
+{h:ed2939,fff,ed2939}À quel pays appartient ce drapeau ?|Autriche|Pérou|Danemark|Lettonie
+{h:0057b7,ffd700}À quel pays appartient ce drapeau ?|Ukraine|Suède|Kazakhstan|Colombie
+{h:fff,dc143c}À quel pays appartient ce drapeau ?|Pologne|Monaco|Indonésie|Autriche
+{h:cd2a3e,fff,436f4d}À quel pays appartient ce drapeau ?|Hongrie|Italie|Bulgarie|Iran
+{h:fff,00966e,d62612}À quel pays appartient ce drapeau ?|Bulgarie|Hongrie|Italie|Slovénie
+{h:fdb913,006a44,c1272d}À quel pays appartient ce drapeau ?|Lituanie|Bolivie|Ghana|Éthiopie
+{h:0072ce,000,fff}À quel pays appartient ce drapeau ?|Estonie|Botswana|Finlande|Lettonie
+{v:f77f00,fff,009e60}À quel pays appartient ce drapeau ?|Côte d'Ivoire|Irlande|Niger|Italie
+{v:008751,fff,008751}À quel pays appartient ce drapeau ?|Nigeria|Pakistan|Arabie saoudite|Algérie
+{v:14b53a,fcd116,ce1126}À quel pays appartient ce drapeau ?|Mali|Guinée|Sénégal|Cameroun
+{v:ce1126,fcd116,009460}À quel pays appartient ce drapeau ?|Guinée|Mali|Bénin|Togo
+{c:fff,bc002d,50}À quel pays appartient ce drapeau ?|Japon|Corée du Sud|Chine|Bangladesh
+{c:006a4e,f42a41,45}À quel pays appartient ce drapeau ?|Bangladesh|Japon|Pakistan|Maroc
+{n:006aa7,fecc00}À quel pays appartient ce drapeau ?|Suède|Finlande|Norvège|Ukraine
+{n:c8102e,fff}À quel pays appartient ce drapeau ?|Danemark|Suisse|Norvège|Angleterre
+{n:fff,002f6c}À quel pays appartient ce drapeau ?|Finlande|Islande|Suède|Grèce
+{n:ba0c2f,fff,00205b}À quel pays appartient ce drapeau ?|Norvège|Islande|Danemark|Royaume-Uni
+{n:02529c,fff,dc1e35}À quel pays appartient ce drapeau ?|Islande|Norvège|Finlande|Écosse
+{s:da291c,fff}À quel pays appartient ce drapeau ?|Suisse|Danemark|Géorgie|Autriche
+{h:e70011,fff}Deux pays partagent quasiment ce drapeau : l'Indonésie et…|Monaco|La Pologne|Singapour|Malte
+Quel pays a une feuille d'érable sur son drapeau ?|Le Canada|Le Liban|Le Japon|L'Australie
+Quel pays a un cèdre sur son drapeau ?|Le Liban|La Syrie|Chypre|La Jordanie
+Quel est le seul pays dont le drapeau n'est pas rectangulaire ou carré ?|Le Népal|Le Bhoutan|La Suisse|Le Vatican
+Combien d'étoiles compte le drapeau des États-Unis ?|50|48|52|13
+Combien d'étoiles compte le drapeau de l'Union européenne ?|12|15|27|10
+#histoire
+En quelle année a lieu la prise de la Bastille ?|1789|1792|1799|1815
+Qui est couronné empereur des Français en 1804 ?|Napoléon Ier|Louis XVIII|Napoléon III|Charles X
+Quel roi est surnommé « le Roi-Soleil » ?|Louis XIV|Louis XVI|Henri IV|François Ier
+En quelle année Christophe Colomb atteint-il l'Amérique ?|1492|1515|1453|1610
+Quel empereur est traditionnellement sacré en l'an 800 ?|Charlemagne|Clovis|Auguste|Hugues Capet
+Qui fut la dernière reine d'Égypte antique ?|Cléopâtre VII|Néfertiti|Hatchepsout|Néfertari
+Quel mur tombe le 9 novembre 1989 ?|Le mur de Berlin|Le mur d'Hadrien|La Grande Muraille|Le mur de l'Atlantique
+Quel chef gaulois est vaincu à Alésia ?|Vercingétorix|Ambiorix|Brennus|Dumnorix
+Quelle jeune femme délivre Orléans en 1429 ?|Jeanne d'Arc|Jeanne Hachette|Aliénor d'Aquitaine|Anne de Bretagne
+Qui est le premier homme à marcher sur la Lune ?|Neil Armstrong|Buzz Aldrin|Youri Gagarine|Michael Collins
+En quelle année François Ier gagne-t-il à Marignan ?|1515|1492|1572|1415
+Quel roi est assassiné par Ravaillac en 1610 ?|Henri IV|Henri III|Louis XIII|Charles IX
+Quel président des États-Unis est assassiné à Dallas en 1963 ?|John F. Kennedy|Abraham Lincoln|Richard Nixon|Franklin Roosevelt
+Quel peuple a fondé Tenochtitlan ?|Les Aztèques|Les Mayas|Les Incas|Les Olmèques
+Quelle épidémie ravage l'Europe à partir de 1347 ?|La peste noire|Le choléra|La grippe espagnole|La variole
+Quelle ville est ensevelie par le Vésuve en 79 ?|Pompéi|Rome|Carthage|Syracuse
+Qui a lancé l'appel du 18 juin 1940 ?|Charles de Gaulle|Jean Moulin|Philippe Pétain|Winston Churchill
+En quelle année les Françaises votent-elles pour la première fois ?|1945|1936|1919|1958
+Quel édit met fin aux guerres de Religion en 1598 ?|L'édit de Nantes|L'édit de Milan|L'édit de Fontainebleau|L'édit de Villers-Cotterêts
+Qui a aboli l'esclavage en France en 1848, par son décret ?|Victor Schœlcher|Jules Ferry|Robespierre|Victor Hugo
+Quel leader sud-africain a passé 27 ans en prison ?|Nelson Mandela|Desmond Tutu|Steve Biko|Oliver Tambo
+Quel navire coule en avril 1912 après avoir heurté un iceberg ?|Le Titanic|Le Lusitania|Le Britannic|Le Normandie
+Quel roi des Francs est baptisé à Reims ?|Clovis|Dagobert|Pépin le Bref|Mérovée
+Qui était surnommé « l'Incorruptible » ?|Robespierre|Danton|Marat|Mirabeau
+Quel objet permit à Champollion de déchiffrer les hiéroglyphes ?|La pierre de Rosette|Le Code d'Hammurabi|Le papyrus d'Ani|Les tables de Moïse
+Quel ministre rend l'école gratuite et laïque vers 1881-1882 ?|Jules Ferry|Léon Gambetta|Georges Clemenceau|Émile Combes
+Où Napoléon meurt-il en 1821 ?|À Sainte-Hélène|À l'île d'Elbe|En Corse|À Waterloo
+Quel ingénieur prêta son nom à la tour de l'Exposition de 1889 ?|Gustave Eiffel|Ferdinand de Lesseps|Baron Haussmann|Charles Garnier
+Quel peuple navigateur parcourait l'Europe en drakkar ?|Les Vikings|Les Phéniciens|Les Huns|Les Goths
+Quelle dynastie régna sur la Russie de 1613 à 1917 ?|Les Romanov|Les Habsbourg|Les Bourbons|Les Tudor
+#anime
+Quel est le nom du lionceau héros du « Roi lion » ?|Simba|Mufasa|Nala|Scar
+Quel poisson-clown est recherché par son père ?|Nemo|Marin|Dory|Polochon
+De quelle couleur sont les Schtroumpfs ?|Bleus|Verts|Jaunes|Rouges
+Comment s'appelle le cow-boy de « Toy Story » ?|Woody|Buzz|Andy|Jessie
+Quel est le chien de Tintin ?|Milou|Idéfix|Rantanplan|Snoopy
+Quel héros de « Dragon Ball » naît avec une queue de singe ?|Son Goku|Krilin|Piccolo|Yamcha
+Quel est le Pokémon de Sacha, de type électrique ?|Pikachu|Salamèche|Bulbizarre|Carapuce
+Où vit Bob l'éponge ?|Dans un ananas|Dans un coquillage|Dans une pastèque|Dans une épave
+Quel ogre vert vit dans un marais ?|Shrek|Hulk|Fiona|Gargamel
+Quel est le prénom de la Reine des neiges de Disney ?|Elsa|Anna|Aurore|Raiponce
+Quel rat devient cuisinier à Paris ?|Rémy|Émile|Django|Linguini
+Quel studio a produit « Mon voisin Totoro » ?|Ghibli|Toei|Pixar|Madhouse
+Quel est le nom du méchant sorcier qui poursuit les Schtroumpfs ?|Gargamel|Azraël|Jafar|Rastapopoulos
+Dans « Les Mondes de Ralph », de quel univers vient Ralph ?|Un jeu d'arcade|Un livre|Un film|Un rêve
+Quel éléphant de Disney vole grâce à ses oreilles ?|Dumbo|Babar|Tantor|Horton
+Quel chat poursuit Titi ?|Grosminet|Tom|Garfield|Félix
+Quel oiseau échappe toujours à Coyote ?|Bip Bip|Woody Woodpecker|Daffy Duck|Zazu
+Dans « One Piece », de quelle matière est le corps de Luffy ?|Élastique, comme du caoutchouc|En métal|En feu|En glace
+Que rêve de devenir Naruto ?|Hokage|Roi des pirates|Super-héros|Dresseur
+Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?|Olaf|Sven|Kristoff|Hans
+Quel monstre vert à un œil est l'ami de Sulli ?|Bob|Léon|Germaine|Bouh
+Dans « Vice-versa », de quelle couleur est Colère ?|Rouge|Verte|Bleue|Violette
+Quel petit robot nettoie la Terre abandonnée ?|WALL-E|EVE|Baymax|Bender
+Quel détective est rapetissé en enfant ?|Conan|Lupin III|Inspecteur Gadget|Nicky Larson
+Que crie l'inspecteur Gadget pour utiliser ses outils ?|Go Go Gadgeto|Hocus Gadget|Gadget Power|À moi gadget
+Quel est l'instrument préféré du Schtroumpf musicien ?|La trompette|Le piano|Le violon|La batterie
+Dans quelle ville vivent Ladybug et Chat Noir ?|Paris|Lyon|Londres|New York
+Quelle princesse Disney a un tigre nommé Rajah ?|Jasmine|Pocahontas|Mulan|Tiana
+Quel village résiste aux Romains dans les dessins animés gaulois ?|Celui d'Astérix|Celui de Lucky Luke|Celui de Spirou|Celui de Gaston
+Qui sont les neveux de Donald ?|Riri, Fifi et Loulou|Tic et Tac|Huey et Goofy|Mickey et Minnie
+#magasin
+Quelle enseigne suédoise vend des meubles à monter soi-même ?|IKEA|H&M|Conforama|But
+De quel pays vient l'enseigne Lidl ?|L'Allemagne|La Belgique|Le Danemark|L'Autriche
+Quelle enseigne française est spécialisée dans le sport ?|Decathlon|Darty|Celio|Kiabi
+Que vend principalement Sephora ?|Des cosmétiques|Des livres|Des jouets|Des chaussures
+Quelle enseigne vend surtout des produits de bricolage ?|Leroy Merlin|Etam|Picard|Jennyfer
+Que vend l'enseigne Picard ?|Des surgelés|Des lunettes|Des vélos|Des bijoux
+Quel grand magasin parisien se trouve boulevard Haussmann ?|Les Galeries Lafayette|Le Bon Marché|La Samaritaine|Harrods
+Quel célèbre grand magasin se trouve à Londres, à Knightsbridge ?|Harrods|Macy's|KaDeWe|El Corte Inglés
+Quelle enseigne vend des livres, des disques et du high-tech ?|La Fnac|Gifi|Jardiland|Marionnaud
+De quel pays vient Zara ?|L'Espagne|L'Italie|La France|Le Portugal
+Quel roman de Zola se passe dans un grand magasin ?|Au Bonheur des Dames|Germinal|Nana|L'Assommoir
+Chez quel commerçant achète-t-on une entrecôte ?|Le boucher|Le poissonnier|Le primeur|Le fleuriste
+Que vend un mercier ?|Du fil et des boutons|Des vins|Des clés|Des montres
+Que vend un bouquiniste ?|Des livres d'occasion|Des bouquets|Des billets|Des bougies
+Quel animal figure sur le logo de Lacoste ?|Un crocodile|Un cheval|Un tigre|Un lézard
+Quelle marque a pour logo une pomme croquée ?|Apple|Samsung|Orange|BlackBerry
+Quelle chaîne américaine a pour logo une sirène ?|Starbucks|Subway|Walmart|Target
+Quelle enseigne vend des articles de jardin et des plantes ?|Jardiland|Krys|Micromania|Darty
+Quelle enseigne vend des jeux vidéo ?|Micromania|Yves Rocher|Etam|Mr.Bricolage
+Que désigne le mot « soldes » ?|Des ventes à prix réduit|Une carte de fidélité|Un paiement en plusieurs fois|Un rayon
+Quel vendredi de promotions a lieu fin novembre ?|Le Black Friday|Le Cyber Monday|Le Boxing Day|Le Prime Day
+Que vend un caviste ?|Du vin|Du fromage|Des meubles|Du charbon
+Quel commerce est signalé par une croix verte en France ?|La pharmacie|Le tabac|La boulangerie|Le garage
+Quel commerce est signalé par une « carotte » rouge ?|Le bureau de tabac|Le primeur|La boucherie|Le coiffeur
+Quel site de vente en ligne a été fondé par Jeff Bezos ?|Amazon|eBay|Alibaba|Cdiscount
+Quelle famille est à l'origine d'Auchan et de Decathlon ?|La famille Mulliez|La famille Arnault|La famille Pinault|La famille Leclerc
+Dans quel rayon trouve-t-on du camembert ?|La crémerie|La papeterie|La droguerie|La quincaillerie
+Quelle enseigne est spécialisée dans les lunettes ?|Afflelou|Darty|Nocibé|Kiabi
+Que vend un quincaillier ?|Des outils et des vis|Des pâtisseries|Des fourrures|Des journaux
+Quel est le code à barres à 13 chiffres utilisé en Europe ?|EAN|ISBN-10|IBAN|SIRET
+#geo
+Quelle est la capitale de l'Australie ?|Canberra|Sydney|Melbourne|Perth
+Quel est le plus grand océan du monde ?|Le Pacifique|L'Atlantique|L'océan Indien|L'Arctique
+Quelle est la plus haute montagne du monde au-dessus de la mer ?|L'Everest|Le K2|Le mont Blanc|Le Kilimandjaro
+Quel est le plus petit pays du monde ?|Le Vatican|Monaco|Saint-Marin|Nauru
+Quelle est la capitale du Canada ?|Ottawa|Toronto|Montréal|Vancouver
+Dans quel pays se trouve Marrakech ?|Le Maroc|La Tunisie|L'Algérie|L'Égypte
+Quel est le plus grand pays du monde par sa superficie ?|La Russie|Le Canada|La Chine|Les États-Unis
+Quel fleuve traverse Le Caire ?|Le Nil|Le Niger|Le Congo|L'Euphrate
+Quelle est la capitale du Brésil ?|Brasília|Rio de Janeiro|São Paulo|Salvador
+Quel est le plus grand désert chaud du monde ?|Le Sahara|Le Gobi|Le Kalahari|L'Atacama
+Quelle est la capitale de la Turquie ?|Ankara|Istanbul|Izmir|Antalya
+Quel détroit sépare l'Espagne du Maroc ?|Gibraltar|Le Bosphore|Ormuz|Béring
+Quelle est la capitale du Japon ?|Tokyo|Kyoto|Osaka|Séoul
+Quelle chaîne de montagnes longe l'ouest de l'Amérique du Sud ?|Les Andes|Les Rocheuses|L'Atlas|L'Oural
+Sur quel continent se trouve l'Éthiopie ?|L'Afrique|L'Asie|L'Océanie|L'Amérique
+Quelle île italienne est dominée par l'Etna ?|La Sicile|La Sardaigne|Capri|L'île d'Elbe
+Quelle ville est à cheval sur l'Europe et l'Asie ?|Istanbul|Athènes|Moscou|Le Caire
+Quelle est la capitale de la Norvège ?|Oslo|Stockholm|Copenhague|Helsinki
+Quel pays a la forme d'une botte ?|L'Italie|La Grèce|Le Portugal|Le Chili
+Quel canal relie la Méditerranée à la mer Rouge ?|Le canal de Suez|Le canal de Panama|Le canal de Corinthe|Le canal du Midi
+Quelle est la capitale de la Nouvelle-Zélande ?|Wellington|Auckland|Christchurch|Hamilton
+Dans quel pays se trouve le Kilimandjaro ?|La Tanzanie|Le Kenya|L'Ouganda|L'Éthiopie
+Quel lac est le plus profond du monde ?|Le lac Baïkal|Le lac Victoria|Le lac Supérieur|Le lac Tanganyika
+Quel fleuve traverse Vienne, Budapest et Belgrade ?|Le Danube|Le Rhin|L'Elbe|La Volga
+Quelle est la capitale de la Suisse, dite « ville fédérale » ?|Berne|Genève|Zurich|Bâle
+Quelle est la plus grande île du monde ?|Le Groenland|Madagascar|Bornéo|La Nouvelle-Guinée
+Quel pays compte le plus d'habitants en Amérique du Sud ?|Le Brésil|L'Argentine|La Colombie|Le Pérou
+Quelle ligne imaginaire sépare les deux hémisphères nord et sud ?|L'équateur|Le méridien de Greenwich|Le tropique du Cancer|Le cercle polaire
+Quelle est la capitale du Sénégal ?|Dakar|Bamako|Abidjan|Conakry
+Quel État américain est un archipel du Pacifique ?|Hawaï|L'Alaska|La Floride|La Californie
+#culture
+Combien y a-t-il de lettres dans l'alphabet français ?|26|24|25|28
+Qui a peint « La Joconde » ?|Léonard de Vinci|Michel-Ange|Raphaël|Botticelli
+Qui a écrit « Les Misérables » ?|Victor Hugo|Émile Zola|Alexandre Dumas|Honoré de Balzac
+Combien de côtés a un hexagone ?|6|5|7|8
+Quelle est la monnaie du Royaume-Uni ?|La livre sterling|L'euro|Le dollar|La couronne
+Quelle couleur obtient-on en mélangeant du bleu et du jaune ?|Vert|Orange|Violet|Marron
+Combien de jours compte une année bissextile ?|366|365|364|367
+Qui a écrit « Le Petit Prince » ?|Antoine de Saint-Exupéry|Jules Verne|Marcel Pagnol|Albert Camus
+Quel est le principal ingrédient du guacamole ?|L'avocat|Le concombre|Le poivron vert|Le petit pois
+Quel peintre s'est coupé une partie de l'oreille ?|Vincent van Gogh|Paul Gauguin|Claude Monet|Pablo Picasso
+Combien de cases compte un échiquier ?|64|81|100|49
+De quel pays vient le sushi ?|Le Japon|La Chine|La Thaïlande|Le Vietnam
+Quel animal est le symbole du WWF ?|Le panda géant|Le tigre|L'ours polaire|L'éléphant
+Qui a écrit « Roméo et Juliette » ?|William Shakespeare|Molière|Oscar Wilde|Charles Dickens
+Quel mois ne compte que 28 ou 29 jours ?|Février|Avril|Juin|Novembre
+Combien de dents a en général un adulte, sagesse comprise ?|32|28|30|36
+Quel est le nom du plombier moustachu de Nintendo ?|Mario|Luigi|Wario|Link
+Quelle pierre précieuse est rouge ?|Le rubis|Le saphir|L'émeraude|La topaze
+Combien de zéros y a-t-il dans un million ?|6|5|7|9
+Quel peintre a réalisé « Guernica » ?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
+Quel est le féminin de « cerf » ?|Biche|Chevrette|Laie|Daine
+Quel signe du zodiaque suit le Bélier ?|Le Taureau|Les Gémeaux|Les Poissons|Le Lion
+Que signifie « www » ?|World Wide Web|Web World Wide|Wide Web World|World Web Window
+Qui a écrit « Le Malade imaginaire » ?|Molière|Racine|Corneille|Marivaux
+Quelle boisson est faite à partir de houblon et d'orge ?|La bière|Le cidre|Le vin|Le rhum
+Quelle langue compte le plus de locuteurs natifs ?|Le mandarin|L'anglais|L'espagnol|Le français
+Quel est le petit de la vache ?|Le veau|Le poulain|L'agneau|Le faon
+Combien font 7 × 8 ?|56|54|63|48
+Quelle est la première lettre de l'alphabet grec ?|Alpha|Bêta|Oméga|Gamma
+Quel jeu de société consiste à acheter des rues et des gares ?|Le Monopoly|Le Cluedo|Le Risk|La Bonne Paye
+#science
+Quelle est la formule chimique de l'eau ?|H₂O|CO₂|O₂|NaCl
+Quelle planète est la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre
+Quelle planète est surnommée la planète rouge ?|Mars|Jupiter|Vénus|Saturne
+Qui a énoncé la théorie de la relativité ?|Albert Einstein|Isaac Newton|Galilée|Niels Bohr
+Combien d'os compte environ le corps d'un adulte ?|206|150|312|98
+Quel gaz les plantes absorbent-elles pour la photosynthèse ?|Le dioxyde de carbone|L'oxygène|L'azote|L'hélium
+Quel est le symbole chimique de l'or ?|Au|Or|Ag|Fe
+Quel organe pompe le sang ?|Le cœur|Le foie|Les poumons|Le rein
+Quelle est la plus grande planète du système solaire ?|Jupiter|Saturne|Neptune|Uranus
+À quelle température l'eau bout-elle au niveau de la mer ?|100 °C|90 °C|120 °C|80 °C
+Combien de pattes a une araignée ?|8|6|10|12
+Quel scientifique a mis au point le vaccin contre la rage ?|Louis Pasteur|Alexander Fleming|Claude Bernard|Robert Koch
+Quelle scientifique a découvert le radium avec son mari ?|Marie Curie|Rosalind Franklin|Ada Lovelace|Irène Joliot-Curie
+Quel est le plus grand organe du corps humain ?|La peau|Le foie|L'intestin|Le cerveau
+Quel gaz compose environ 78 % de l'air ?|L'azote|L'oxygène|L'argon|Le dioxyde de carbone
+Quel est le plus grand animal du monde ?|La baleine bleue|L'éléphant|Le requin-baleine|Le cachalot
+Qui a proposé la théorie de l'évolution par sélection naturelle ?|Charles Darwin|Gregor Mendel|Carl von Linné|Louis Leakey
+Quelle unité mesure la résistance électrique ?|L'ohm|Le volt|L'ampère|Le watt
+Que mesure un sismographe ?|Les tremblements de terre|La pression|Le vent|L'humidité
+De quoi est fait principalement un diamant ?|De carbone|De silicium|De fer|De calcium
+Combien de chromosomes ont la plupart des cellules humaines ?|46|23|44|48
+Comment appelle-t-on un animal qui mange des plantes ?|Un herbivore|Un carnivore|Un omnivore|Un insectivore
+Quelle étoile est la plus proche de la Terre ?|Le Soleil|Proxima du Centaure|Sirius|L'étoile polaire
+Quel savant aurait compris la gravité en voyant tomber une pomme ?|Isaac Newton|Archimède|Copernic|Kepler
+Quel mammifère est capable de voler activement ?|La chauve-souris|L'écureuil volant|Le colugo|Le phalanger
+En combien de temps la Terre tourne-t-elle sur elle-même ?|Environ 24 heures|Environ 12 heures|7 jours|365 jours
+Quelle particule porte une charge négative ?|L'électron|Le proton|Le neutron|Le photon
+Quel est l'état de la matière d'un glaçon ?|Solide|Liquide|Gazeux|Plasma
+Quelle planète est célèbre pour ses grands anneaux ?|Saturne|Mars|Vénus|Mercure
+Quel os est le plus long du corps humain ?|Le fémur|Le tibia|L'humérus|Le radius
+#monument
+Dans quelle ville se trouve le Colisée ?|Rome|Athènes|Naples|Florence
+Dans quel pays se trouve le Taj Mahal ?|L'Inde|Le Pakistan|L'Iran|La Turquie
+Dans quelle ville se trouve la Sagrada Família ?|Barcelone|Madrid|Séville|Valence
+Qui est l'architecte de la Sagrada Família ?|Antoni Gaudí|Le Corbusier|Gustave Eiffel|Ricardo Bofill
+Quel pays a offert la statue de la Liberté aux États-Unis ?|La France|Le Royaume-Uni|L'Italie|L'Espagne
+Dans quelle ville se trouve Big Ben ?|Londres|Édimbourg|Dublin|Cardiff
+Quel temple grec domine l'Acropole d'Athènes ?|Le Parthénon|Le Panthéon|Le temple de Zeus|Le Colisée
+Dans quel pays se trouve le Machu Picchu ?|Le Pérou|Le Mexique|La Bolivie|Le Chili
+Dans quel pays se trouve Pétra ?|La Jordanie|L'Égypte|La Syrie|Le Liban
+Quelle tour italienne est célèbre pour son inclinaison ?|La tour de Pise|La tour Asinelli|Le campanile de Venise|La tour de Milan
+Dans quelle ville se trouve la statue du Christ Rédempteur ?|Rio de Janeiro|São Paulo|Lisbonne|Buenos Aires
+Dans quel pays se trouvent les temples d'Angkor ?|Le Cambodge|La Thaïlande|Le Vietnam|Le Laos
+Quel monument parisien abrite la tombe du Soldat inconnu ?|L'Arc de triomphe|Le Panthéon|Les Invalides|Notre-Dame
+Quel pharaon est associé à la plus grande pyramide de Gizeh ?|Khéops|Ramsès II|Toutânkhamon|Khéphren
+Quel château de la Loire enjambe le Cher ?|Chenonceau|Chambord|Amboise|Cheverny
+Dans quelle ville se trouve la porte de Brandebourg ?|Berlin|Munich|Vienne|Hambourg
+Où se trouve la place Rouge ?|À Moscou|À Pékin|À Saint-Pétersbourg|À Kiev
+Quel site mégalithique anglais est formé d'un cercle de pierres ?|Stonehenge|Carnac|Skara Brae|Newgrange
+Dans quelle ville se trouve le Burj Khalifa ?|Dubaï|Abou Dabi|Doha|Riyad
+Qui a conçu la pyramide du Louvre ?|Ieoh Ming Pei|Jean Nouvel|Renzo Piano|Norman Foster
+Quel viaduc français franchit le Tarn près d'une ville de l'Aveyron ?|Le viaduc de Millau|Le viaduc de Garabit|Le pont du Gard|Le pont de Normandie
+Quel monument romain enjambe le Gardon ?|Le pont du Gard|Les arènes de Nîmes|La Maison carrée|Le théâtre d'Orange
+Quelle abbaye se dresse sur une île entre Normandie et Bretagne ?|Le Mont-Saint-Michel|Cluny|Fontevraud|Sénanque
+Dans quelle ville se trouve l'Alhambra ?|Grenade|Cordoue|Tolède|Malaga
+Quel opéra a un toit en forme de voiles ?|L'opéra de Sydney|L'opéra Garnier|La Scala|L'opéra d'Oslo
+Quel président est sculpté au mont Rushmore avec Washington, Jefferson et Roosevelt ?|Lincoln|Kennedy|Franklin|Grant
+Sur quelle île se trouvent les statues moaï ?|L'île de Pâques|Bali|Hawaï|Madagascar
+Dans quelle ville se trouve l'Atomium ?|Bruxelles|Amsterdam|Luxembourg|Genève
+Dans quelle ville se trouve la fontaine de Trevi ?|Rome|Venise|Milan|Turin
+Dans quel musée est exposée La Joconde ?|Le Louvre|Le musée d'Orsay|Le Prado|Les Offices
+#france
+Quelle est la devise de la France ?|Liberté, Égalité, Fraternité|Travail, Famille, Patrie|Un pour tous|Honneur et Patrie
+Quel est l'hymne national français ?|La Marseillaise|Le Chant du départ|L'Internationale|La Madelon
+Quel est le plus long fleuve de France ?|La Loire|La Seine|Le Rhône|La Garonne
+Quel est le point culminant de la France ?|Le mont Blanc|Le puy de Sancy|Le mont Ventoux|La Barre des Écrins
+Quelle ville est célèbre pour sa moutarde ?|Dijon|Reims|Tours|Limoges
+Quelle ville est la capitale de l'Alsace ?|Strasbourg|Metz|Colmar|Nancy
+Quelle spécialité vient de Marseille ?|La bouillabaisse|Le cassoulet|La choucroute|Le kouign-amann
+Dans quelle région se trouve Quimper ?|La Bretagne|La Normandie|L'Occitanie|Les Hauts-de-France
+Quel jour est la fête nationale ?|Le 14 juillet|Le 11 novembre|Le 8 mai|Le 1er mai
+Comment s'appelle la figure féminine symbole de la République ?|Marianne|Jeanne|Louise|Victoire
+Quelle île est surnommée « l'île de Beauté » ?|La Corse|La Réunion|Oléron|Belle-Île
+Quel fleuve traverse Paris ?|La Seine|La Loire|La Marne|L'Oise
+Quelle ville est surnommée la « Ville rose » ?|Toulouse|Bordeaux|Albi|Nîmes
+De quelle région vient la quiche traditionnelle ?|La Lorraine|La Savoie|Le Pays basque|L'Auvergne
+Quelle ville est connue pour sa porcelaine ?|Limoges|Rouen|Le Mans|Amiens
+Quel animal est un emblème de la France ?|Le coq|L'aigle|Le lion|Le renard
+Où siège le président de la République ?|Au palais de l'Élysée|À Matignon|Au palais Bourbon|Au palais du Luxembourg
+Dans quel palais siège l'Assemblée nationale ?|Le palais Bourbon|Le palais du Luxembourg|Le palais-Royal|Le palais de Chaillot
+De quelle région vient le camembert ?|La Normandie|La Bourgogne|L'Alsace|L'Auvergne
+Quelle ville accueille un célèbre festival de théâtre en juillet ?|Avignon|Lille|Cannes|Angoulême
+Quelle ville accueille un célèbre festival de la bande dessinée ?|Angoulême|Avignon|Nantes|Saint-Malo
+Quelle montagne forme la frontière avec l'Espagne ?|Les Pyrénées|Les Alpes|Le Jura|Les Vosges
+Dans quel océan se trouve La Réunion ?|L'océan Indien|L'Atlantique|Le Pacifique|L'Arctique
+Quelle est la préfecture du Rhône ?|Lyon|Saint-Étienne|Grenoble|Villefranche
+Quelle ville accueille une célèbre fête des Lumières en décembre ?|Lyon|Nice|Rennes|Bordeaux
+Quel gâteau breton est très riche en beurre et en sucre ?|Le kouign-amann|Le canelé|Le calisson|La bugne
+De quelle ville le canelé est-il la spécialité ?|Bordeaux|Aix-en-Provence|Lyon|Lille
+Quel volcan auvergnat domine Clermont-Ferrand ?|Le puy de Dôme|Le piton de la Fournaise|La Soufrière|Le plomb du Cantal
+Quel tunnel relie la France à l'Angleterre ?|Le tunnel sous la Manche|Le tunnel du Mont-Blanc|Le tunnel du Fréjus|Le tunnel de Tende
+Quelle ville du Nord organise chaque année une grande braderie ?|Lille|Dunkerque|Arras|Calais
+#religion
+Quel est le livre saint de l'islam ?|Le Coran|La Torah|La Bible|Les Védas
+Quel est le livre saint du christianisme ?|La Bible|Le Coran|Le Talmud|Le Tripitaka
+Dans quel édifice les juifs se réunissent-ils pour prier ?|La synagogue|La mosquée|La pagode|Le temple shinto
+Dans quelle ville se trouve la Kaaba ?|La Mecque|Médine|Jérusalem|Le Caire
+Comment appelle-t-on le mois de jeûne des musulmans ?|Le ramadan|Le hajj|Le carême|Yom Kippour
+Quelle fête chrétienne célèbre la résurrection de Jésus ?|Pâques|Noël|L'Épiphanie|La Toussaint
+Qui est le fondateur du bouddhisme ?|Siddhartha Gautama|Confucius|Lao Tseu|Mahavira
+Combien de commandements Moïse reçoit-il au Sinaï ?|10|7|12|5
+Qui construit une arche avant le Déluge ?|Noé|Abraham|Moïse|David
+Combien d'apôtres Jésus choisit-il ?|12|7|10|13
+Quel est le jour de repos hebdomadaire du judaïsme ?|Le shabbat, du vendredi soir au samedi|Le dimanche|Le lundi|Le mercredi
+Dans quel pays l'hindouisme est-il né ?|L'Inde|Le Japon|La Chine|L'Iran
+Quel dieu hindou a une tête d'éléphant ?|Ganesh|Shiva|Vishnou|Hanuman
+Quel est le premier livre de la Bible ?|La Genèse|L'Exode|Les Psaumes|Le Lévitique
+Où réside officiellement le pape ?|Au Vatican|À Avignon|À Assise|À Jérusalem
+Quel apôtre a renié Jésus trois fois ?|Pierre|Jean|Thomas|Judas
+Qui a trahi Jésus pour trente pièces d'argent ?|Judas|Pierre|Ponce Pilate|Barabbas
+Quelle fête juive dure huit jours avec un chandelier à neuf branches ?|Hanoucca|Pourim|Pessah|Roch Hachana
+Quelle religion est née au Japon et vénère les kami ?|Le shintoïsme|Le taoïsme|Le sikhisme|Le jaïnisme
+Qui déclenche la Réforme protestante en 1517 ?|Martin Luther|Jean Calvin|Henri VIII|Jean Hus
+Quel jeune berger bat Goliath ?|David|Samson|Salomon|Josué
+Quel roi biblique est connu pour sa sagesse ?|Salomon|Saül|Hérode|Achab
+Quelle période de quarante jours précède Pâques ?|Le carême|L'avent|La Pentecôte|Le jubilé
+Dans quelle ville Jésus serait-il né ?|Bethléem|Nazareth|Jérusalem|Capharnaüm
+Quel est le nom du pèlerinage musulman à La Mecque ?|Le hajj|La zakat|La salat|La chahada
+Quelle fête musulmane marque la fin du ramadan ?|L'Aïd el-Fitr|L'Aïd el-Adha|Le Mawlid|Achoura
+Comment appelle-t-on un responsable religieux juif ?|Un rabbin|Un imam|Un pasteur|Un pope
+Combien de piliers compte l'islam sunnite ?|5|3|7|10
+Quelle religion a pour lieu saint le Temple d'or d'Amritsar ?|Le sikhisme|L'hindouisme|Le bouddhisme|Le zoroastrisme
+Quel animal parle à Ève dans le jardin d'Éden ?|Le serpent|Le lion|La colombe|L'âne
+#guerre
+En quelle année commence la Première Guerre mondiale ?|1914|1912|1916|1918
+Quel jour est signé l'armistice de 1918 ?|Le 11 novembre|Le 8 mai|Le 6 juin|Le 18 juin
+Où a lieu le Débarquement du 6 juin 1944 ?|En Normandie|En Provence|En Bretagne|Dans le Pas-de-Calais
+Combien de temps dure environ la guerre de Cent Ans ?|116 ans|100 ans|85 ans|142 ans
+Quelle bataille met fin au pouvoir de Napoléon en 1815 ?|Waterloo|Austerlitz|Trafalgar|Leipzig
+Quel pays l'Allemagne envahit-elle le 1er septembre 1939 ?|La Pologne|La France|La Belgique|L'URSS
+Quelle base américaine est attaquée par le Japon en décembre 1941 ?|Pearl Harbor|Midway|Guam|Guadalcanal
+Quel surnom donne-t-on aux soldats français de 14-18 ?|Les poilus|Les grognards|Les tommies|Les fantassins bleus
+Quel général commande les Confédérés à la fin de la guerre de Sécession ?|Robert E. Lee|Ulysses S. Grant|William Sherman|George Custer
+Quelles villes japonaises ont subi la bombe atomique ?|Hiroshima et Nagasaki|Tokyo et Kyoto|Osaka et Kobe|Nagoya et Sapporo
+Quelle bataille de 1916 symbolise la résistance française ?|Verdun|La Marne|Sedan|Valmy
+Quel archiduc est assassiné à Sarajevo en 1914 ?|François-Ferdinand|François-Joseph|Maximilien|Rodolphe
+Quel chef carthaginois traverse les Alpes avec des éléphants ?|Hannibal|Hamilcar|Hasdrubal|Scipion
+Quelles puissances s'opposent pendant la guerre froide ?|Les États-Unis et l'URSS|La France et l'Allemagne|La Chine et le Japon|Le Royaume-Uni et l'Italie
+Quel traité est signé en juin 1919 avec l'Allemagne ?|Le traité de Versailles|Le traité de Verdun|Le traité de Rome|Le traité de Westphalie
+Quelle victoire de Napoléon a lieu le 2 décembre 1805 ?|Austerlitz|Iéna|Wagram|Eylau
+Qui dirige le Royaume-Uni pendant l'essentiel de la Seconde Guerre mondiale ?|Winston Churchill|Neville Chamberlain|Clement Attlee|Anthony Eden
+Quel chef de la Résistance unifie les mouvements en France ?|Jean Moulin|Pierre Brossolette|Henri Rol-Tanguy|Guy Môquet
+Quelle bataille navale voit la victoire et la mort de Nelson ?|Trafalgar|Aboukir|Lépante|Salamine
+Quel conquérant normand gagne à Hastings en 1066 ?|Guillaume|Rollon|Richard|Harold
+Quelle ligne fortifiée la France construit-elle avant 1940 ?|La ligne Maginot|La ligne Siegfried|La ligne Gustave|Le mur d'Hadrien
+Quelle ville soviétique est le théâtre d'une bataille décisive en 1942-1943 ?|Stalingrad|Kiev|Odessa|Minsk
+Quelles cités s'affrontent dans la guerre du Péloponnèse ?|Athènes et Sparte|Rome et Carthage|Troie et Mycènes|Thèbes et Corinthe
+Quel jour commémore-t-on en France la victoire de 1945 ?|Le 8 mai|Le 11 novembre|Le 6 juin|Le 25 août
+Quel conquérant mongol fonde un immense empire au XIIIe siècle ?|Gengis Khan|Attila|Tamerlan|Soliman
+Quelle machine Alan Turing a-t-il contribué à décrypter ?|Enigma|Colossus|Télex|Minitel
+Quelle bataille met fin aux combats français en Indochine en 1954 ?|Diên Biên Phu|Khe Sanh|Hanoï|Na San
+Quels taxis transportent des soldats français en 1914 ?|Les taxis de la Marne|Les taxis de Verdun|Les taxis de la Somme|Les taxis de Reims
+Quelle guerre civile débute en 1936 en Europe ?|La guerre d'Espagne|La guerre de Grèce|La guerre d'Irlande|La guerre de Finlande
+Quelle convention protège les prisonniers et blessés de guerre ?|La convention de Genève|La convention de Paris|La convention de Vienne|La convention de Berne
+#sport
+Combien de joueurs une équipe de football aligne-t-elle ?|11|10|9|12
+Quelle équipe gagne la Coupe du monde de football 1998 ?|La France|Le Brésil|L'Italie|L'Allemagne
+Tous les combien d'années ont lieu les Jeux olympiques d'été ?|4 ans|2 ans|3 ans|5 ans
+Quelle est la couleur du maillot du leader du Tour de France ?|Jaune|Vert|À pois|Blanc
+Sur quelle surface joue-t-on à Roland-Garros ?|La terre battue|Le gazon|Le parquet|Le synthétique
+Combien de points vaut un essai au rugby à XV, sans la transformation ?|5|3|7|4
+Quel sprinteur jamaïcain détient un célèbre record du 100 m ?|Usain Bolt|Asafa Powell|Yohan Blake|Carl Lewis
+Combien d'anneaux compte le symbole olympique ?|5|4|6|7
+Quelle ville a accueilli les Jeux olympiques d'été de 2024 ?|Paris|Tokyo|Los Angeles|Londres
+Dans quel sport s'est illustré Teddy Riner ?|Le judo|La boxe|La lutte|Le karaté
+Quel pays a inventé le judo ?|Le Japon|La Chine|La Corée|Le Brésil
+Combien de joueurs par équipe sur un terrain de basket ?|5|6|7|4
+Quelle est la distance officielle d'un marathon ?|42,195 km|40 km|45,5 km|38,195 km
+Dans quel sport utilise-t-on un volant ?|Le badminton|Le squash|Le tennis de table|Le hockey
+Quel footballeur a marqué deux buts en finale du Mondial 1998 ?|Zinédine Zidane|Thierry Henry|Youri Djorkaeff|Didier Deschamps
+Quel joueur de basket est surnommé « Air » ?|Michael Jordan|LeBron James|Kobe Bryant|Magic Johnson
+Quel tournoi de tennis se joue sur gazon à Londres ?|Wimbledon|L'US Open|L'Open d'Australie|Roland-Garros
+Combien de joueurs compte une équipe de handball sur le terrain ?|7|6|8|5
+Comment appelle-t-on trois buts d'un même joueur dans un match ?|Un triplé|Un doublé|Un brelan|Un tiercé
+Quel nageur américain a gagné 23 médailles d'or olympiques ?|Michael Phelps|Mark Spitz|Ryan Lochte|Caeleb Dressel
+Dans quel sport fait-on un « strike » en renversant dix quilles ?|Le bowling|La pétanque|Le curling|Le billard
+Quel poste a le droit d'utiliser ses mains au football ?|Le gardien|Le défenseur|L'ailier|Le libéro
+Quel pays a remporté la première Coupe du monde de football en 1930 ?|L'Uruguay|Le Brésil|L'Italie|L'Argentine
+Où se déroule un combat de boxe ?|Un ring|Un tatami|Un court|Une piste
+Comment appelle-t-on la petite boule de la pétanque ?|Le cochonnet|Le palet|Le volant|Le jack
+Quelle course automobile de 24 heures se déroule en Sarthe ?|Les 24 Heures du Mans|Le Grand Prix de Monaco|Le rallye de Monte-Carlo|Le Dakar
+Quel pays joue le haka avant ses matchs de rugby ?|La Nouvelle-Zélande|L'Australie|L'Afrique du Sud|L'Argentine
+Quel boxeur se disait « le plus grand » et s'appelait Cassius Clay ?|Mohamed Ali|Mike Tyson|Joe Frazier|George Foreman
+En combien de sets gagnants joue-t-on la finale messieurs de Roland-Garros ?|3|2|4|5
+Quelle course à la voile en solitaire fait le tour du monde sans escale ?|Le Vendée Globe|La Route du Rhum|La Transat Jacques Vabre|L'America's Cup
+</script>
+
+<script>{
+/* ---------- Réglages ---------- */
+const PAGE='https://claude.ai/artifact/X1dHsQ5X1gf6MQXjHhj6n2';            // lien de la page quand elle est ouverte dans Claude
+const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']; // relais temps réel quand la page est hébergée ailleurs
+const TH=[['potter','Harry Potter','#f2b33d','magic-wand'],['cinema','Cinéma','#ff7a66','film-slate'],['serie','Séries','#ffa6d0','television-simple'],['contes','Contes et légendes','#bda8ff','book-open-text'],['legendes','Légendes et mythes','#7fe0c3','horse'],['musique','Musique','#ff86b6','music-notes'],['drapeau','Drapeaux','#ffe14d','flag'],['histoire','Histoire','#dcae80','scroll'],['anime','Dessins animés','#ffa14a','cat'],['magasin','Magasins','#a4ea6e','shopping-bag'],['geo','Géographie','#58c8f8','globe-hemisphere-west'],['culture','Culture générale','#f4f4f4','lightbulb'],['science','Sciences','#3fdcae','atom'],['monument','Monuments','#c9d2e3','bank'],['france','France','#94bbff','bread'],['religion','Religions','#e6c9ff','hands-praying'],['guerre','Guerres','#b7c472','sword'],['sport','Sport','#ffb8a6','soccer-ball']].map(a=>({k:a[0],n:a[1],c:a[2],i:a[3]}));
+const PC=['#ffdf3a','#ff7a66','#3fdcae','#ffa6d0','#58c8f8','#a4ea6e','#ffa14a','#cdb8ff','#ffffff'];
+const Q={};{let k;for(const l of document.getElementById('base').textContent.split('\n')){if(l[0]==='#')Q[k=l.slice(1).trim()]=[];else if(l.trim())Q[k].push(l)}}
+
+/* ---------- Outils ---------- */
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),mod=(a,n)=>(a%n+n)%n;
+const store={get(k){try{return JSON.parse(localStorage.getItem('cq-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('cq-'+k):localStorage.setItem('cq-'+k,JSON.stringify(v))}catch{}}};
+const ic=n=>`<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pt=(r,a)=>[200+r*Math.sin(a),200-r*Math.cos(a)].map(v=>v.toFixed(1)).join(' ');
+const sector=(r1,r2,a,b)=>{const L=b-a>Math.PI?1:0;return `M${pt(r2,a)}A${r2} ${r2} 0 ${L} 1 ${pt(r2,b)}L${pt(r1,b)}`+(r1?`A${r1} ${r1} 0 ${L} 0 ${pt(r1,a)}`:'')+'Z'};
+const TAU=Math.PI*2;
+function pie(list,got,icons,R=192){const n=list.length;return `<circle cx="200" cy="200" r="${R+6}" fill="#10163a"/>`+list.map((t,i)=>{const g=!got||got.includes(t),a=i/n*TAU,b=(i+1)/n*TAU,m=(a+b)/2,s=Math.min(58,R*2.4/n+14);
+ return (n===1?`<circle cx="200" cy="200" r="${R}"`:`<path d="${sector(0,R,a,b)}"`)+` fill="${g?TH[t].c:'#2a3266'}" stroke="#10163a" stroke-width="7"/>`+(icons?`<use href="#i-${TH[t].i}" width="${s}" height="${s}" x="${200+R*.7*Math.sin(m)-s/2}" y="${200-R*.7*Math.cos(m)-s/2}" fill="${g?'#10163a':'#7d87c4'}"/>`:'')}).join('')}
+function flag(d){const [k,v]=d.split(':'),c=v.split(','),h=x=>'#'+x,W=300,H=k==='s'?300:200;let s='';
+ if(k==='v')s=c.map((x,i)=>`<rect x="${i*W/c.length}" width="${W/c.length+.5}" height="${H}" fill="${h(x)}"/>`).join('');
+ if(k==='h')s=c.map((x,i)=>`<rect y="${i*H/c.length}" width="${W}" height="${H/c.length+.5}" fill="${h(x)}"/>`).join('');
+ const bg=`<rect width="${W}" height="${H}" fill="${h(c[0])}"/>`;
+ if(k==='c')s=bg+`<circle cx="${c[2]==='45'?135:150}" cy="100" r="60" fill="${h(c[1])}"/>`;
+ if(k==='n'){s=bg;c.slice(1).forEach((x,i)=>{const w=i?20:(c.length>2?44:36);s+=`<path d="M108 0V${H}M0 100H${W}" stroke="${h(x)}" stroke-width="${w}"/>`})}
+ if(k==='s')s=bg+`<path d="M150 58V242M58 150H242" stroke="${h(c[1])}" stroke-width="56"/>`;
+ return `<svg class="flag" viewBox="0 0 ${W} ${H}" role="img" aria-label="Drapeau à reconnaître" ${k==='s'?'style="width:170px"':''}>${s}</svg>`}
+
+/* ---------- Sons ---------- */
+let mute=store.get('mute')||false,ac;
+function snd(notes,type='triangle'){if(mute)return;try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume();notes.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.13,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)})}catch{}}
+const S={die:()=>snd([0,1,2,3,4,5].map(i=>[180+rnd(160),i*.11,.07]),'square'),ok:()=>snd([[523,0,.15],[659,.1,.15],[784,.2,.3]]),no:()=>snd([[220,0,.2],[165,.16,.4]],'sawtooth'),hop:()=>snd([[420,0,.06]]),wedge:()=>snd([[523,0,.15],[659,.1,.15],[784,.2,.15],[1047,.3,.5]]),turn:()=>snd([[660,0,.12],[880,.12,.2]])};
+
+/* ---------- Transport : salon Claude, ou relais MQTT si la page est hébergée ailleurs ---------- */
+const inClaude=!!window.claude;
+const script=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(Error('chargement'));document.head.append(s)});
+let net=null;
+async function connect(code,host,h){ // h : {state, act, up, gone}
+ if(inClaude){
+  const room=await Promise.race([claude.use('room'),wait(20000)]);if(!room)throw Error('salon');
+  const r=await room.join('cq-'+code.toLowerCase()),seen={},who={};
+  const fail=()=>h.up(false);
+  const eat=p=>{const d=p.presence;if(p.sameTab||!d)return;
+   if(host){if(d.pid){who[p.peer]=d.pid;if(d.act&&seen[d.pid]!==d.act.n){seen[d.pid]=d.act.n;h.act(d.act)}}}
+   else if(d.st)h.state(d.st)};
+  const stop=r.onPeers(c=>{c.joined.forEach(eat);c.updated.forEach(eat);if(host)c.left.forEach(p=>who[p.peer]&&!c.peers.some(x=>who[x.peer]===who[p.peer])&&h.gone(who[p.peer]))},fail);
+  r.onConnection(up=>h.up(up),fail);
+  return {state:s=>r.presence({st:s}).catch(fail),act:a=>r.presence({pid:a.pid,act:a}).catch(fail),close(){stop();r.leave().catch(()=>{})}}}
+ if(!window.mqtt)await script('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js');
+ const base='camembert-quiz/1/'+code+'/',seen={};let last=null;
+ const cs=BROKERS.map(u=>{const c=mqtt.connect(u,{reconnectPeriod:2500,connectTimeout:9000,keepalive:20,...(host?{}:{will:{topic:base+'act/'+me.pid,payload:JSON.stringify({pid:me.pid,t:'bye',n:Date.now()}),qos:1}})});
+  c.on('connect',()=>{c.subscribe(host?base+'act/+':base+'state',{qos:1});if(last)c.publish(...last);h.up(true)});
+  c.on('close',()=>h.up(cs.some(x=>x.connected)));c.on('error',()=>{});
+  c.on('message',(t,b)=>{let d;try{d=JSON.parse(b)}catch{return}if(!host)return h.state(d);if(d.t==='bye'){if(cs.length<2||!(seen[d.pid]>d.n+6e4))h.gone(d.pid)}else if(!(seen[d.pid]>=d.n)){seen[d.pid]=d.n;h.act(d)}});return c});
+ const send=m=>{last=m;cs.forEach(c=>c.connected&&c.publish(...m))};
+ return {state:s=>send([base+'state',JSON.stringify(s),{qos:1,retain:true}]),act:a=>send([base+'act/'+a.pid,JSON.stringify(a),{qos:1}]),close(){last=null;cs.forEach(c=>c.end())}}}
+
+/* ---------- État ---------- */
+let role=null,G=null,V=null,up=false,netErr='',mine=new Set,edit=null,screen='home',err='';
+const me=store.get('me')||{pid:Math.random().toString(36).slice(2,9),name:''};
+const cfg={P:4,N:2,W:6,clock:30,play:true,...store.get('cfg')};
+const used=store.get('used')||{};
+const fit=()=>{cfg.N=Math.min(cfg.N,Math.floor(18/cfg.P));cfg.W=Math.max(1,Math.min(cfg.W,cfg.P*cfg.N))};
+
+/* ---------- Maître du jeu (fait autorité) ---------- */
+let tick;
+const uniq=(n,o)=>{n=(String(n||'').trim()||'Joueur').slice(0,14);let m=n,i=2;while(G.pl.some(p=>p!==o&&p.name.toLowerCase()===m.toLowerCase()))m=n.slice(0,12)+' '+i++;return m};
+function addP(id,name,local){const free=PC.map((_,i)=>i).find(i=>!G.pl.some(p=>p.c===i));G.pl.push({id,name:uniq(name),c:free,th:[],w:[],pos:0,on:1,local:local?1:0});if(local){mine.add(id);edit=id}}
+function pub(){G.r=Math.max(Date.now(),G.r+1);const s=JSON.parse(JSON.stringify(G));if(s.q){if(G.ph==='question')delete s.q.ok;s.q.left=G.q.end?Math.max(0,G.q.end-Date.now()):0;delete s.q.end}
+ store.set('host',{G,mine:[...mine],t:Date.now()});net?.state(s);take(s)}
+function board(){const T=G.th.length,seg=Math.max(2,Math.min(6,Math.round(30/T))),cells=[];
+ for(let i=0;i<T;i++)for(let k=0;k<seg;k++){if(!k)cells.push(G.th[i]);else if(seg>3&&k===Math.ceil(seg/2))cells.push(-1);else{const no=[G.th[i],G.th[(i+1)%T],cells.at(-1)];const o=G.th.filter(t=>!no.includes(t));cells.push(pick(o.length?o:G.th))}}
+ G.seg=seg;G.cells=cells;G.pl.forEach((p,i)=>p.pos=(Math.floor(i*T/G.pl.length)*seg+Math.ceil(seg/2))%cells.length)}
+function ask(t){const k=TH[t].k,all=Q[k];let u=used[k]||[];if(u.length>=all.length)u=u.slice(-5);const free=all.map((_,i)=>i).filter(i=>!u.includes(i)),i=pick(free);used[k]=[...u,i];store.set('used',used);
+ let [q,...o]=all[i].split('|'),img='';if(q[0]==='{'){img=q.slice(1,q.indexOf('}'));q=q.slice(q.indexOf('}')+1)}
+ const mix=shuf(o);G.q={id:Date.now(),t,q,img,o:mix,ok:mix.indexOf(o[0]),pick:-1,end:G.clock?Date.now()+G.clock*1000+2200:0};G.ph='question';arm()}
+function arm(){clearTimeout(tick);if(G?.ph==='question'&&G.q.end)tick=setTimeout(()=>{if(G?.ph==='question'){judge(-1);pub()}},Math.max(0,G.q.end-Date.now()))}
+function judge(v){clearTimeout(tick);const p=G.pl[G.cur],q=G.q;q.pick=v;q.win=v===q.ok;q.got=0;if(q.win&&p.pos%G.seg===0&&!p.w.includes(q.t)){p.w.push(q.t);q.got=1}G.ph='reveal'}
+const nextP=()=>{for(let i=1;i<=G.pl.length;i++){const j=(G.cur+i)%G.pl.length;if(G.pl[j].on||G.pl[j].local){G.cur=j;return}}G.cur=(G.cur+1)%G.pl.length};
+function act(pid,t,v,name){ // toute action passe ici
+ let p=G.pl.find(x=>x.id===pid);const boss=pid==='host';
+ if(!p&&!boss){if(t==='bye')return;const old=G.pl.find(x=>!x.on&&!x.local&&x.name.toLowerCase()===String(name||'').trim().toLowerCase());
+  if(old){old.id=pid;p=old}else if(G.ph==='lobby'&&G.pl.length<G.max&&!G.kick.includes(pid)){addP(pid,name);p=G.pl.at(-1)}else return pub()}
+ if(p)p.on=1;const cur=G.pl[G.cur],my=boss||(p&&p===cur);
+ if(t==='themes'&&p&&G.ph==='lobby'&&Array.isArray(v)){const taken=G.pl.filter(x=>x!==p).flatMap(x=>x.th);p.th=[...new Set(v)].filter(x=>TH[x]&&!taken.includes(x)).slice(0,G.n)}
+ else if(t==='start'&&boss&&G.ph==='lobby'){const L=G.pl.filter(x=>x.th.length);if(!L.length||L.length<G.pl.length)return;G.th=shuf(G.pl.flatMap(x=>x.th));G.need=Math.min(G.goal,G.th.length);G.pl=shuf(G.pl);board();G.cur=0;G.ph='roll';G.die=0}
+ else if(t==='roll'&&my&&G.ph==='roll'){G.die=1+rnd(6);const n=G.cells.length;G.opt=[...new Set([mod(cur.pos+G.die,n),mod(cur.pos-G.die,n)])];G.ph='move'}
+ else if(t==='move'&&my&&G.ph==='move'&&G.opt.includes(v)){G.dir=G.opt[0]===v?1:-1;cur.pos=v;const c=G.cells[v];if(c<0){G.ph='roll'}else ask(c)}
+ else if(t==='answer'&&my&&G.ph==='question'&&v>=0&&v<4)judge(v);
+ else if(t==='next'&&my&&G.ph==='reveal'){if(cur.w.length>=G.need){G.ph='end'}else{if(!G.q.win)nextP();G.ph='roll'}G.q=null}
+ else if(t==='skip'&&boss&&['roll','move','question','reveal'].includes(G.ph)){clearTimeout(tick);if(G.ph==='reveal'&&cur.w.length>=G.need)G.ph='end';else{nextP();G.ph='roll'}G.q=null}
+ else if(t==='kick'&&boss&&G.ph==='lobby'){G.pl=G.pl.filter(x=>x.id!==v);G.kick.push(v);mine.delete(v);if(edit===v)edit=[...mine][0]||null}
+ else if(t==='again'&&boss&&G.ph==='end'){G.pl.forEach(x=>{x.th=[];x.w=[];x.pos=0});G.ph='lobby';G.q=null;edit=[...mine][0]||null}
+ pub()}
+const handlers=()=>({up(v){up=v;if(v)netErr='';paintNet()},state:onState,act(a){if(role==='host'&&G&&a&&typeof a.pid==='string'&&a.pid!=='host'&&!G.pl.some(p=>p.id===a.pid&&p.local))act(a.pid,a.t,a.v,a.name)},gone(id){const p=G?.pl.find(x=>x.id===id&&!x.local);if(p){p.on=0;pub()}}});
+async function link(code,host){net?.close();net=null;up=false;netErr='';try{const n=await connect(code,host,handlers());if(!role||(G||{code}).code!==code)return n.close();net=n;host?pub():say('hello')}catch(e){netErr=1;render()}}
+function create(){fit();store.set('cfg',cfg);role='host';mine=new Set;V=null;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+ G={v:1,r:0,code:Array.from({length:5},()=>pick([...A])).join(''),ph:'lobby',max:cfg.P,n:cfg.N,goal:cfg.W,clock:cfg.clock,pl:[],kick:[],cur:0,die:0,q:null};
+ if(cfg.play)addP(me.pid,me.name,1);screen='play';pub();link(G.code,true);awake()}
+function resume(){const h=store.get('host');G=h.G;mine=new Set(h.mine);edit=[...mine][0]||null;role='host';screen='play';V=null;pub();arm();link(G.code,true);awake()}
+function join(code){role='client';G=null;V=null;mine=new Set([me.pid]);edit=me.pid;screen='wait';store.set('join',{code,t:Date.now()});joinCode=code;link(code,false);render();awake()}
+function quit(){clearTimeout(tick);net?.close();net=null;if(role)store.set(role==='host'?'host':'join',null);role=G=V=null;mine.clear();screen='home';err='';confetti(0);render()}
+let joinCode='';
+const say=(t,v,pid=me.pid)=>net?.act({pid,name:me.name,t,v,n:Date.now()});
+function go(t,v){if(role==='host')act(t==='themes'?edit:mine.has(V.pl[V.cur]?.id)&&!['skip','start','kick','again'].includes(t)?V.pl[V.cur].id:'host',t,v);else say(t,v)}
+const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(role&&!document.hidden)awake()});
+
+/* ---------- Réception et animations ---------- */
+let queue=[],busy=false,showPos=null,rolling=false,t0=0;
+function onState(s){if(role!=='client'||!s||!Array.isArray(s.pl)||(V&&s.r<=V.r&&!queue.length)||(queue.length&&s.r<=queue.at(-1).r))return;screen='play';take(s)}
+async function take(s){queue.push(s);if(busy)return;busy=true;while(queue.length){const n=queue.shift(),o=V;V=n;if(n.q&&n.q.id!==o?.q?.id)t0=Date.now()+n.q.left;
+  if(o&&!calm&&!document.hidden){
+   if(o.ph==='roll'&&n.ph==='move'){S.die();rolling=true;render();await wait(820);rolling=false}
+   const a=o.pl[o.cur],b=a&&n.pl.find(p=>p.id===a.id);
+   if(o.ph==='move'&&b&&b.pos!==a.pos){let x=a.pos;const e=document.getElementById('pw-'+a.c);for(let i=0;i<6&&x!==b.pos;i++){x=mod(x+n.dir,n.cells.length);S.hop();if(e)e.style.transform=seat(n,x,0);await wait(180)}await wait(220)}}
+  if(o?.ph!=='reveal'&&n.ph==='reveal'){n.q.got?S.wedge():n.q.win?S.ok():S.no();if(n.q.got)confetti(50)}
+  if(n.ph==='end'&&o?.ph!=='end'){S.wedge();confetti(170)}
+  if(n.ph==='roll'&&mine.has(n.pl[n.cur].id)&&(o?.ph!=='roll'||o.cur!==n.cur)){S.turn();try{navigator.vibrate?.(60)}catch{}}
+  render()}busy=false}
+setInterval(()=>{const c=$('.clk');if(!c||!V?.q)return;const s=Math.min(V.clock,Math.max(0,Math.ceil((t0-Date.now())/1000)));c.textContent=s;c.classList.toggle('hot',s<=5)},250);
+
+/* ---------- Écrans ---------- */
+function seat(v,pos,k){const a=(pos+.5)/v.cells.length*TAU,r=pos%v.seg?164-k*17:158-k*17;return `translate(${200+r*Math.sin(a)}px,${200-r*Math.cos(a)}px)`}
+function drawBoard(v){const n=v.cells.length,c=v.pl[v.cur],can=v.ph==='move'&&!rolling&&mine.has(c.id);let s='';
+ v.cells.forEach((t,i)=>{const a=i/n*TAU,b=(i+1)/n*TAU,m=(a+b)/2,hq=i%v.seg===0,z=hq?28:Math.min(26,560/n+6),R=hq?181:178,on=v.ph==='move'&&!rolling&&v.opt.includes(i);
+  s+=`<g class="${on&&can?'tgt':v.ph==='move'&&!rolling&&!on?'dim':''}" ${on&&can?`data-a="move" data-v="${i}"`:''}><path class="cell" d="${sector(hq?122:140,hq?206:196,a,b)}" fill="${t<0?'#10163a':TH[t].c}"/><use href="#i-${t<0?'arrows-clockwise':TH[t].i}" width="${z}" height="${z}" x="${200+R*Math.sin(m)-z/2}" y="${200-R*Math.cos(m)-z/2}" fill="${t<0?'#fff':'#10163a'}"/>`+(hq?`<path d="M0 -8L8 6A14 14 0 0 1 -8 6Z" transform="translate(${200+134*Math.sin(m)} ${200-134*Math.cos(m)}) rotate(${m/TAU*360})" fill="#fff" stroke="#10163a" stroke-width="2"/>`:'')+'</g>'});
+ const at={};v.pl.map((p,i)=>[p,i]).sort((x,y)=>(y[1]===v.cur)-(x[1]===v.cur)).map(([p])=>{const k=at[p.pos]=(at[p.pos]??-1)+1;return [p,k]}).reverse().forEach(([p,k])=>{s+=`<g class="pawn" id="pw-${p.c}" style="transform:${seat(v,p.pos,k)}"><circle r="12.5" fill="#10163a" stroke="#fff" stroke-width="${p===c?4:2}"/><circle r="10" fill="${PC[p.c]}"/><text y="4.6">${esc([...p.name][0].toUpperCase())}</text></g>`});
+ const d=rolling?1+rnd(6):v.die,dots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][d]||[4];
+ const die=`<g class="die ${rolling?'roll':''}" ${v.ph==='roll'&&mine.has(c.id)?'data-a="roll" style="cursor:pointer"':''}><rect x="170" y="170" width="60" height="60" rx="15" fill="#fff" stroke="#10163a" stroke-width="5"/>${dots.map(i=>`<circle cx="${184+i%3*16}" cy="${184+Math.floor(i/3)*16}" r="5.4" fill="#10163a"/>`).join('')}</g>`;
+ return `<svg class="board" viewBox="-8 -8 416 416" role="img" aria-label="Plateau de jeu"><circle cx="200" cy="200" r="203" fill="#10163a"/>${s.replace(/<g class="pawn"/,'<circle cx="200" cy="200" r="118" fill="#1730b8"/>'+'<g transform="translate(200 200) scale(.52) translate(-200 -200)">'+pie(v.th,c.w,1)+'</g>'+die+'<g class="pawn"')}</svg>`}
+const top=()=>`<div class="top"><b>Camembert quiz</b><span></span><span class="net" hidden></span><button data-a="mute" aria-label="${mute?'Activer le son':'Couper le son'}">${ic(mute?'speaker-slash':'speaker-high')}</button>${role?`<button data-a="ask-quit" aria-label="Quitter la partie">✕</button>`:''}</div>`;
+const av=p=>`<span class="av ${p.on?'':'off'}" style="--c:${PC[p.c]}">${esc([...p.name][0].toUpperCase())}</span>`;
+const step=(k,l,h,a,b)=>`<div class="row"><div><h3 id="l-${k}">${l}</h3><p class="mut">${h}</p></div><div class="step" role="group" aria-labelledby="l-${k}"><button id="m-${k}" data-a="cfg" data-k="${k}" data-v="-1" aria-label="Moins" ${cfg[k]<=a?'disabled':''}>−</button><output>${cfg[k]}</output><button id="p-${k}" data-a="cfg" data-k="${k}" data-v="1" aria-label="Plus" ${cfg[k]>=b?'disabled':''}>+</button></div></div>`;
+const nameF=`<label for="nm"><h3>Ton prénom</h3></label><input type="text" id="nm" maxlength="14" autocomplete="off" placeholder="14 lettres au plus">`;
+const X={
+home(){const h=store.get('host'),j=store.get('join'),fresh=x=>x&&Date.now()-x.t<864e5/2;return `<main class="home"><h1>Camembert quiz</h1><svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="Les 18 thèmes du quiz">${pie(TH.map((_,i)=>i),0,1)}</svg>
+ <div class="acts">${err?`<p class="err">${esc(err)}</p>`:''}${fresh(h)?`<button class="btn" data-a="resume">Reprendre la partie ${esc(h.G.code)}</button>`:''}<button class="btn go" data-a="setup">Créer une partie</button><form class="join" id="jf"><input type="text" id="cd" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code de la partie" aria-label="Code de la partie" value="${fresh(j)?esc(j.code):''}"><button class="btn">Rejoindre</button></form></div>
+ <details><summary>Règles du jeu</summary><ol><li>Chaque joueur choisit ses thèmes : ils forment le plateau.</li><li>À ton tour, lance le dé puis choisis ton sens.</li><li>Bonne réponse : tu rejoues. Mauvaise réponse : au suivant.</li><li>Une bonne réponse sur une grande case marquée d'une part rapporte le camembert du thème.</li><li>La case fléchée fait relancer le dé.</li><li>Le premier qui réunit le nombre de camemberts demandé gagne.</li></ol></details></main>`},
+name(){return `<main><div class="narrow panel"><h2>Rejoindre la partie ${esc(joinCode)}</h2><form id="nf" style="display:grid;gap:14px">${nameF}<button class="btn go">Rejoindre</button></form></div></main>`},
+setup(){fit();return `<main><div class="narrow panel"><h2>Nouvelle partie</h2>${nameF}<label class="chk"><input type="checkbox" id="pl" ${cfg.play?'checked':''}>Je joue sur cet appareil</label>
+ ${step('P','Joueurs','De 2 à 9',2,9)}${step('N','Thèmes par joueur',`${cfg.P*cfg.N} thèmes sur le plateau`,1,Math.floor(18/cfg.P))}${step('W','Camemberts pour gagner',`${cfg.P*cfg.N} au maximum`,1,cfg.P*cfg.N)}
+ <div class="row"><h3>Temps pour répondre</h3><div class="seg">${[[0,'Sans'],[20,'20 s'],[30,'30 s'],[45,'45 s']].map(([v,l])=>`<button id="ck${v}" data-a="clock" data-v="${v}" aria-pressed="${cfg.clock===v}">${l}</button>`).join('')}</div></div>
+ <button class="btn go" data-a="create">Créer la partie</button><button class="lnk" data-a="home">Retour</button></div></main>`},
+wait(){return `<main><div class="narrow panel"><h2>Connexion à la partie ${esc(joinCode)}</h2><p>${netErr?'Impossible de se connecter depuis cette page. '+(inClaude?'Connecte-toi à Claude avec un compte invité sur cette page, puis réessaie.':'Vérifie ta connexion Internet.'):'Si rien ne se passe, vérifie le code et que l’écran du maître est allumé.'}</p>${netErr?'<button class="btn go" data-a="retry">Réessayer</button>':''}<button class="btn" data-a="quit">Retour à l’accueil</button></div></main>`},
+play(){if(!V)return X.wait();const v=V,host=role==='host',inIt=v.pl.some(p=>mine.has(p.id));if(v.ph==='closed')return `<main><div class="narrow panel"><h2>La partie est terminée</h2><p>Le maître du jeu a fermé la partie.</p><button class="btn go" data-a="quit">Retour à l’accueil</button></div></main>`;
+ if(!host&&!inIt)return `<main><div class="narrow panel"><h2>${v.ph==='lobby'&&v.pl.length<v.max&&!v.kick.includes(me.pid)?'Entrée dans la partie…':'Tu ne peux pas entrer'}</h2><p>${v.ph!=='lobby'?'La partie a déjà commencé. Si tu y étais, reprends exactement le même prénom.':v.pl.length>=v.max?'Toutes les places sont prises.':'Demande au maître du jeu.'}</p><button class="btn" data-a="quit">Retour à l’accueil</button></div></main>`;
+ return v.ph==='lobby'?X.lobby(v,host):v.ph==='end'?X.end(v,host):X.game(v,host)},
+lobby(v,host){const e=v.pl.find(p=>p.id===edit),free=v.max-v.pl.length,todo=v.pl.filter(p=>!p.th.length).length,part=v.pl.filter(p=>p.th.length<v.n).length;
+ return `<main class="lobby"><div class="panel">${host?`<div class="inv"><div class="qr">${qr(v.code)}</div><div><h3>Rejoindre la partie</h3><p class="code">${v.code}</p><p class="mut">Scanne le QR code, ou ouvre la page et tape ce code.</p></div></div>${netErr?`<p class="err">Les autres écrans ne peuvent pas se connecter ici. Ajoute les joueurs sur cet appareil.</p>`:''}`:`<h2>Partie ${esc(v.code)}</h2>`}
+ <h3>${v.pl.length} joueur${v.pl.length>1?'s':''} sur ${v.max}</h3><ul class="who">${v.pl.map(p=>`<li>${av(p)}<strong>${esc(p.name)}</strong><span class="t">${p.th.map(t=>`<span class="dot" style="--c:${TH[t].c}" title="${TH[t].n}">${ic(TH[t].i)}</span>`).join('')||'<span class="mut">choisit…</span>'}</span>${host&&p.id!==me.pid?`<button class="x" data-a="kick" data-v="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">✕</button>`:''}</li>`).join('')}</ul>
+ ${host&&free>0?'<button class="btn" data-a="local">Ajouter un joueur sur cet appareil</button>':''}<p class="mut">${v.n} thème${v.n>1?'s':''} par joueur, ${v.goal} camembert${v.goal>1?'s':''} pour gagner, ${v.clock?v.clock+' secondes par question':'sans chrono'}.</p></div>
+ <div style="display:grid;gap:14px">${e?`<div class="panel"><h2>Choisis tes thèmes</h2>${mine.size>1?`<div class="tabs">${v.pl.filter(p=>mine.has(p.id)).map(p=>`<button data-a="edit" data-v="${esc(p.id)}" aria-pressed="${p.id===edit}">${esc(p.name)}</button>`).join('')}</div>`:''}<p>${e.th.length} sur ${v.n} choisi${v.n>1?'s':''}</p><div class="themes">${TH.map((t,i)=>{const o=v.pl.find(p=>p!==e&&p.th.includes(i)),on=e.th.includes(i);return `<button id="th${i}" data-a="th" data-v="${i}" style="--c:${t.c}" aria-pressed="${on}" ${o||(!on&&e.th.length>=v.n&&v.n>1)?o?'disabled':'':''}>${ic(t.i)}${o?esc('Pris par '+o.name):t.n}</button>`}).join('')}</div></div>`:''}
+ <div class="bar">${host?`<button class="btn go" data-a="start" ${!v.pl.length||todo?'disabled':''}>${!v.pl.length?'En attente de joueurs':todo?`${todo} joueur${todo>1?'s':''} sans thème`:part?'Lancer sans attendre tous les thèmes':free?`Lancer à ${v.pl.length}`:'Lancer la partie'}</button>`:`<p class="err" style="text-align:center">${e&&e.th.length<v.n?'Choisis tes thèmes':'Tout est prêt, le maître va lancer la partie'}</p>`}</div></div></main>`},
+game(v,host){const c=v.pl[v.cur],my=mine.has(c.id),nm=esc(c.name);
+ const score=`<div class="score">${v.pl.map(p=>`<div class="pl ${p===c?'on':''} ${p.on||p.local?'':'off'}"><svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span><em>${esc(p.name)}</em>${p.w.length} / ${v.need}</span></div>`).join('')}</div>`;
+ const skip=host&&!my?`<button class="lnk" data-a="skip">Passer le tour de ${nm}</button>`:'';
+ if(v.q){const q=v.q,t=TH[q.t],rv=v.ph==='reveal',hq=c.pos%v.seg===0&&(rv?q.got:!c.w.includes(q.t)),won=c.w.length>=v.need;
+  return `<main class="game" style="grid-template-columns:minmax(0,1fr)">${score}<section class="card" style="--c:${t.c}${qid===q.id?';animation:none':''}"><header>${ic(t.i)}<span>${t.n}<small>${my?'À toi, '+nm:nm+' répond'}${hq?' pour un camembert':''}</small></span>${!rv&&v.clock?`<b class="clk"></b>`:''}</header><div class="panel">${q.img?flag(q.img):''}<h2>${esc(q.q)}</h2><div class="ans">${q.o.map((o,i)=>`<button id="an${i}" data-a="answer" data-v="${i}" ${rv||!my?'disabled':''} class="${rv?i===q.ok?'good':i===q.pick?'bad':'rest':''}"><i>${'ABCD'[i]}</i>${esc(o)}</button>`).join('')}</div>
+  ${rv?`<p class="res">${q.win?q.got?`Bravo ! Camembert « ${t.n} » gagné.`:'Bonne réponse !':q.pick<0?'Temps écoulé.':'Raté.'} ${won?'':q.win?`${nm} rejoue.`:''}</p>${my||host?`<button class="btn go" id="nx" data-a="next">${won?'Voir le classement':q.win?'Rejouer':'Joueur suivant'}</button>`:''}`:skip}</div></section></main>`}
+ let ctl;if(rolling)ctl=`<h2>Le dé roule…</h2>`;
+ else if(v.ph==='roll')ctl=(my?`<h2>À toi, ${nm}</h2><button class="btn go" id="rl" data-a="roll">Lancer le dé</button>`:`<h2>Au tour de ${nm}</h2>`)+skip;
+ else ctl=`<h2>${my?`${v.die} ! Où vas-tu ?`:`${nm} a fait ${v.die}`}</h2>${my?`<div class="dirs">${[...v.opt].reverse().map(i=>{const t=v.cells[i],b=i%v.seg===0;return `<button class="btn" id="mv${i}" data-a="move" data-v="${i}" style="--c:${t<0?'#fff':TH[t].c}">${ic(t<0?'arrows-clockwise':TH[t].i)}${t<0?'Relancer le dé':TH[t].n}<small>${b&&!c.w.includes(t)?'Camembert en jeu':i===v.opt[0]?'Sens horaire':'Sens inverse'}</small></button>`}).join('')}</div>`:''}${skip}`;
+ return `<main class="game">${score}${drawBoard(v)}<div class="ctl">${ctl}</div></main>`},
+end(v,host){const r=[...v.pl].sort((a,b)=>b.w.length-a.w.length);return `<main><div class="narrow panel"><h2>${esc(r[0].name)} remporte la partie !</h2><ol class="rank">${r.map(p=>`<li><svg viewBox="0 0 400 400" aria-hidden="true">${pie(v.th,p.w)}</svg><span>${esc(p.name)}</span><b>${p.w.length} / ${v.need}</b></li>`).join('')}</ol>${host?'<button class="btn go" data-a="again">Rejouer avec les mêmes joueurs</button>':'<p class="mut">Le maître du jeu peut relancer une partie.</p>'}<button class="btn" data-a="quit">Quitter</button></div></main>`}};
+let qid=0,lastKey='';
+function render(){const f=document.activeElement?.id,val={};app.querySelectorAll('input[type=text]').forEach(i=>val[i.id]=[i.value,i.selectionStart]);const sc=$('.score')?.scrollLeft||0;
+ app.innerHTML=top()+X[screen]();qid=V?.q?.id||0;paintNet();
+ const n=$('#nm');if(n)n.value=val.nm?.[0]??me.name;if(val.cd&&$('#cd'))$('#cd').value=val.cd[0];
+ if(f&&f!=='dlg'){const e=document.getElementById(f);if(e&&app.contains(e)){e.focus({preventScroll:true});if(val[f])e.setSelectionRange(val[f][1],val[f][1])}}
+ const s=$('.score');if(s){s.scrollLeft=sc;const o=$('.pl.on');if(o)s.scrollLeft=o.offsetLeft-s.offsetLeft-20}
+ const key=screen+(V?V.ph+V.cur+(V.q?.id||''):'');if(key!==lastKey){lastKey=key;scrollTo(0,0);$('#live').textContent=$('main h2')?.textContent||''}}
+function paintNet(){const e=$('.net');if(!e)return;const show=role&&!up;e.hidden=!show;e.textContent=netErr?'Hors ligne':'Connexion…'}
+let qrOk=0;
+const pageUrl=()=>inClaude||!/^http/.test(location.protocol)?PAGE:location.origin+location.pathname;
+function qr(code){if(!window.qrcode){if(!qrOk){qrOk=1;script('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(()=>screen==='play'&&render(),()=>{})}return ''}
+ const q=qrcode(0,'M');q.addData(pageUrl()+'#'+code);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}" role="img" aria-label="QR code de la partie ${code}" shape-rendering="crispEdges"><path d="${d}" fill="#10163a"/></svg>`}
+
+/* ---------- Dialogue et actions ---------- */
+const dlg=$('#dlg');let done;
+function modal({t,p='',input,ok}){$('#dt').textContent=t;$('#dp').textContent=p;$('#dp').hidden=!p;$('#di').hidden=!input;$('#di').value='';$('#dok').textContent=ok;dlg.showModal();return new Promise(r=>done=r)}
+$('#dform').onsubmit=e=>{e.preventDefault();dlg.close();done($('#di').value.trim()||true)};$('#dno').onclick=()=>dlg.close();
+const keepName=()=>{const n=$('#nm');if(n)me.name=n.value.trim();store.set('me',me)};
+const A={mute(){mute=!mute;store.set('mute',mute);render()},home(){keepName();screen='home';render()},setup(){screen='setup';err='';render()},resume,quit(){if(role==='host'&&G){G.ph='closed';pub()}else say('bye');setTimeout(quit,role==='host'?250:60)},
+ retry(){link(joinCode,false);render()},cfg(v,e){cfg[e.dataset.k]+=+v;render()},clock(v){cfg.clock=+v;render()},
+ create(){keepName();cfg.play=$('#pl').checked;if(cfg.play&&!me.name){$('#nm').focus();$('#nm').placeholder='Écris ton prénom pour jouer';return}create()},
+ async local(){const n=await modal({t:'Nouveau joueur',p:'Il jouera sur cet appareil, à tour de rôle.',input:1,ok:'Ajouter'});if(n&&G.ph==='lobby'&&G.pl.length<G.max){addP('l'+Math.random().toString(36).slice(2,8),n===true?'':n,1);pub()}},
+ async 'ask-quit'(){await modal({t:'Quitter la partie ?',p:role==='host'?'La partie s’arrêtera pour tout le monde.':'Tu pourras revenir avec le même code et le même prénom.',ok:'Quitter'});A.quit()},
+ edit(v){edit=v;render()},th(v){const p=V.pl.find(x=>x.id===edit);v=+v;let a=p.th.includes(v)?p.th.filter(x=>x!==v):[...p.th,v];if(a.length>V.n)a=a.slice(-V.n);if(role!=='host'){p.th=a;render()}go('themes',a)},
+ kick(v){go('kick',v)},start(){go('start')},roll(){go('roll')},move(v){go('move',+v)},answer(v){go('answer',+v)},next(){go('next')},skip(){go('skip')},again(){confetti(0);go('again')}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!(busy&&['roll','move','answer','next'].includes(b.dataset.a)))A[b.dataset.a](b.dataset.v,b)});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf'){const c=$('#cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){err='Le code compte 5 caractères.';return render()}err='';joinCode=c;screen='name';render();$('#nm').focus()}
+ if(e.target.id==='nf'){keepName();if(!me.name)return $('#nm').focus();join(joinCode)}});
+app.addEventListener('change',e=>{if(e.target.id==='pl')cfg.play=e.target.checked});
+
+/* ---------- Confettis en parts ---------- */
+let bits=[],raf;
+function confetti(n){const c=$('#fx');if(!n||calm){bits=[];c.hidden=true;return}c.hidden=false;c.width=innerWidth;c.height=innerHeight;for(let i=0;i<n;i++)bits.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*15,vy:-Math.random()*15-3,r:7+rnd(13),a:Math.random()*6,s:(Math.random()-.5)*.3,c:TH[rnd(18)].c});cancelAnimationFrame(raf);let pt=performance.now();
+ const f=t=>{const k=Math.min(3,(t-pt)/16.7);pt=t;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);bits=bits.filter(b=>b.y<c.height+40);for(const b of bits){b.vy+=.28*k;b.x+=b.vx*k;b.y+=b.vy*k;b.a+=b.s*k;g.fillStyle=b.c;g.strokeStyle='#10163a';g.lineWidth=2;g.beginPath();g.moveTo(b.x,b.y);g.arc(b.x,b.y,b.r*1.5,b.a,b.a+1);g.closePath();g.fill();g.stroke()}if(bits.length)raf=requestAnimationFrame(f);else c.hidden=true};raf=requestAnimationFrame(f)}
+
+/* ---------- Fond animé ---------- */
+$('#sky').insertAdjacentHTML('beforeend',[[4,26,38,-4],[20,14,29,-17],[33,34,52,-31],[50,12,25,-9],[62,22,41,-22],[76,40,60,-48],[88,16,31,-2],[12,18,45,-36],[69,13,34,-27]].map(([x,s,d,w],i)=>`<i style="left:${x-6}%;--s:${s}vmin;--d:${d}s;--w:${w}s;--r:${(i%2?1:-1)*(18+i*3)||20}s;--x:${(i%3-1)*9}vw;--y:${i*11}%"><svg viewBox="0 0 100 100"><path d="M50 92L14 24A62 62 0 0 1 86 24Z" fill="${TH[(i*5+1)%18].c}" stroke="#10163a" stroke-width="4" stroke-linejoin="round"/></svg></i>`).join('').replace(/--r:-/g,'animation-direction:normal;--r:'));
+
+/* ---------- Démarrage ---------- */
+function fromHash(){const c=(location.hash||'').slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(c)&&!role){joinCode=c;screen='name';render()}}
+render();fromHash();addEventListener('hashchange',fromHash);
+}</script></body></html>
